@@ -169,7 +169,8 @@
   });
   // Full cutscenes: Modern Warfare to MW III, then the MW4 campaign.
   const cuts = VIEWS.find(view => view.id === 'cutscenes');
-  cuts.meta = `4 games · ${22 + ['mw1', 'mw2', 'mw3'].reduce((sum, id) => sum + byId(`${id}-campaign-individual`).files.length, 0)} scenes`;
+  const sceneCount = id => byId(`${id}-campaign-individual`).files.length;
+  cuts.meta = `4 games · ${['mw1', 'mw2', 'mw3', 'mw4'].reduce((sum, id) => sum + sceneCount(id), 0)} scenes`;
   cuts.count = 'MW to MW4';
   // Trailers: their own sheet.
   const trailers = VIEWS.find(view => view.id === 'trailers');
@@ -177,9 +178,11 @@
   trailers.meta = `${plural(trailerPacks.length, 'trailer')} · 4K`;
   trailers.count = plural(trailerPacks.length, 'trailer');
   const GAME_NAMES = ['Modern Warfare', 'Modern Warfare II', 'Modern Warfare III', 'Modern Warfare 4'];
+  // On a phone the logos are too small to read, so each tab spells its game.
+  const SHORT_NAMES = { 'Modern Warfare': 'MW', 'Modern Warfare II': 'MW II', 'Modern Warfare III': 'MW III', 'Modern Warfare 4': 'MW4' };
   const trailerGames = GAME_NAMES.map((name, i) => ({ id: `mw${i + 1}`, name, packs: trailerPacks.filter(pack => pack.title === name) }));
   const trailerPart = document.createElement('div');
-  trailerPart.className = 'sheet-part';
+  trailerPart.className = 'sheet-part has-switch';
   trailerPart.dataset.part = 'trailers';
   trailerPart.hidden = true;
   trailerPart.innerHTML = '<div class="game-switch" id="trailerSwitch" role="tablist" aria-label="Choose a game"></div>' + trailerGames.map(game =>
@@ -191,7 +194,7 @@
   // A tab per game above that game's panel; only the chosen one shows.
   function gameTabs(box, prefix, games, first, onPick) {
     const ids = games.map(game => game.id);
-    box.innerHTML = games.map(game => `<button type="button" role="tab" id="${prefix}tab-${game.id}" aria-controls="${prefix}panel-${game.id}" aria-selected="false" tabindex="-1" data-game="${game.id}"><img src="${LOGOS[game.name]}" alt=""><span class="sr-only">${esc(game.name)}</span><small>${game.note}</small></button>`).join('');
+    box.innerHTML = games.map(game => `<button type="button" role="tab" id="${prefix}tab-${game.id}" aria-controls="${prefix}panel-${game.id}" aria-selected="false" tabindex="-1" data-game="${game.id}"><img src="${LOGOS[game.name]}" alt=""><b class="game-short" aria-hidden="true">${SHORT_NAMES[game.name]}</b><span class="sr-only">${esc(game.name)}</span><small>${game.note}</small></button>`).join('');
     const panels = [...box.parentElement.querySelectorAll('.game-panel')];
     function pick(id, { keepPlace = false } = {}) {
       box.querySelectorAll('[role=tab]').forEach(tab => {
@@ -225,7 +228,7 @@
   const routeParams = ['game', 'scene', 'mw1', 'mw2', 'mw3', 'quality'];
   const campaignTabs = gameTabs(document.getElementById('gameSwitch'), '', GAME_NAMES.map((name, i) => {
     const id = `mw${i + 1}`;
-    return { id, name, note: `${id === 'mw4' ? 22 : byId(`${id}-campaign-individual`).files.length} scenes` };
+    return { id, name, note: `${sceneCount(id)} scenes` };
   }), 'mw1', game => updateCampaign({ game, scene: null, quality: new URLSearchParams(location.search).get('quality') || '4K' }));
   const trailerTabs = gameTabs(document.getElementById('trailerSwitch'), 't-', trailerGames.map(game => ({ ...game, note: plural(game.packs.length, 'trailer') })), 'mw1', game => {
     const url = new URL(location.href);
@@ -290,8 +293,33 @@
     const open = isOpen(view.id);
     const picture = open ? `<img src="${view.cover || view.still}" alt="" style="object-position:${view.cover ? (view.coverFocus || '50% 30%') : view.focus}">` : `<img src="assets/images/locked/${view.id}.webp" alt="">`;
     const link = open ? `<a class="tile" href="#${view.id}" data-view="${view.id}">` : `<a class="tile is-locked" data-view="${view.id}" aria-disabled="true" aria-label="${esc(view.name)}, locked">`;
-    return `${view.id === 'cutscenes' ? '<li class="tiles-break" aria-hidden="true"></li>' : i === OPEN.length ? '<li class="tiles-heading"><h2>Coming soon</h2></li>' : ''}<li class="${SIZE[view.id] || ''}" style="--n:${i}">${link}<span class="tile-pic">${picture}</span><span class="tile-text"><span class="tile-name">${esc(view.name)}</span><span class="tile-meta">${open ? esc(view.count) : 'Locked'}</span></span>${open ? '' : LOCK}</a></li>`;
+    return `${view.id === 'cutscenes' ? '<li class="tiles-break" aria-hidden="true"></li>' : i === OPEN.length ? '<li class="tiles-heading"><h2>Coming soon</h2></li>' : ''}<li class="${SIZE[view.id] || (open ? 'is-char' : 'is-soon')}" style="--n:${i}">${link}<span class="tile-pic">${picture}</span><span class="tile-text"><span class="tile-name">${esc(view.name)}</span><span class="tile-meta">${open ? esc(view.count) : 'Locked'}</span></span>${open ? '' : LOCK}</a></li>`;
   }).join('');
+  // Rows of equal length: six characters sit three and three, never five and
+  // one. The widest row comes from the stylesheet (--cols, --soon-cols).
+  let balanced = '';
+  function balanceTiles() {
+    const style = getComputedStyle(cast);
+    const limits = [['is-char', parseInt(style.getPropertyValue('--cols'), 10)], ['is-soon', parseInt(style.getPropertyValue('--soon-cols'), 10)]];
+    const key = limits.map(limit => limit[1]).join();
+    if (key === balanced) return;
+    balanced = key;
+    cast.querySelectorAll('.tiles-balance').forEach(item => item.remove());
+    limits.forEach(([group, widest]) => {
+      const items = [...cast.querySelectorAll(`li.${group}`)];
+      if (!widest || items.length <= widest) return;
+      const rowCount = Math.ceil(items.length / widest), base = Math.floor(items.length / rowCount), extra = items.length % rowCount;
+      for (let row = 0, last = -1; row < rowCount - 1; row++) {
+        last += base + (row < extra ? 1 : 0);
+        const gap = document.createElement('li');
+        gap.className = 'tiles-break tiles-balance';
+        gap.setAttribute('aria-hidden', 'true');
+        items[last].after(gap);
+      }
+    });
+  }
+  balanceTiles();
+  addEventListener('resize', balanceTiles, { passive: true });
   VIEWS.filter(view => isOpen(view.id)).forEach(view => Shelf.add(view.id, view));
   // The sheet's picture grows out of the tile.
   const sourceFor = id => document.querySelector(`.tile[data-view="${CSS.escape(id)}"] .tile-pic`);

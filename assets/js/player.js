@@ -94,6 +94,9 @@ function loadPreview(index, time){
       (part.part === current.part) + '" class="cp-part"><img src="' + (part.thumb || SHOTS[current.season] + padEpisode(current.ep) + '.jpg') + '" alt="" loading="lazy"><span><strong>Part ' + part.part + '</strong><small>' + part.run + (part.size ? ' · ' + part.size : '') + '</small></span>' + (part.part === current.part ? '<span class="cp-now">Playing</span>' : '') + '</button>';
   }).join("");
   drawPreviewList(current.season);
+  // The address names the open scene, so it can be copied and shared.
+  var sceneHash = "#preview=s" + current.season + "-e" + padEpisode(current.ep) + "-p" + current.part;
+  if (location.hash.split("&")[0] !== sceneHash) history.replaceState(history.state, "", location.pathname + location.search + sceneHash);
   if (focusWasInsideList) previewList.querySelector('[aria-current="true"]').focus({preventScroll:true});
   if (focusWasInsideParts){
     var selectedPart = previewParts.querySelector('[aria-pressed="true"]');

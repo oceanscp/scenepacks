@@ -105,7 +105,7 @@ body[data-world] .action svg path { fill: none; stroke: currentColor; stroke-wid
    ===================================================================== */
 .tiles-page { position: relative; isolation: isolate; width: min(1320px, calc(100% - var(--gut) * 2)); margin: 0 auto; padding: calc(var(--head) + clamp(24px, 5vh, 56px)) 0 clamp(48px, 10vh, 112px); }
 .tiles-title { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 clamp(18px, 3vh, 28px); font: 400 clamp(30px, 3vw, 42px)/1 var(--title); letter-spacing: .02em; text-transform: uppercase; }
-.tiles { --cols: 5; --gap: clamp(8px, 1vw, 14px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+.tiles { --cols: 6; --soon-cols: 7; --gap: clamp(8px, 1vw, 14px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 .tiles > li { flex: none; width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); }
 .tiles > li { position: relative; aspect-ratio: 1; animation: tile-in .5s calc(var(--n) * 25ms) ease-out both; }
 @keyframes tile-in { from { opacity: 0; } }
@@ -113,6 +113,9 @@ body[data-world] .action svg path { fill: none; stroke: currentColor; stroke-wid
 .tiles > li.tiles-break { width: 100%; height: 0; aspect-ratio: auto; margin: 0 0 calc(var(--gap) * -1); animation: none; }
 .tiles > li.is-full { width: calc((100% - var(--gap)) * 2 / 3); aspect-ratio: 2; margin-top: calc(var(--gap) * 2); }
 .tiles > li.is-trailers { width: calc((100% - var(--gap)) / 3); aspect-ratio: 1; margin-top: calc(var(--gap) * 2); }
+.tiles > li.is-soon { width: calc((100% - (var(--soon-cols) - 1) * var(--gap)) / var(--soon-cols)); }
+.is-soon .tile-name { font-size: clamp(15px, 1.5vw, 22px); }
+.is-soon .tile-meta { display: none; }
 .is-trailers .tile-name { font-size: clamp(24px, 2.4vw, 34px); }
 .is-full .tile-text { padding: clamp(18px, 2.4vw, 32px); }
 .is-full .tile-name { font-size: clamp(32px, 4vw, 60px); }
@@ -143,7 +146,7 @@ body[data-world] .action svg path { fill: none; stroke: currentColor; stroke-wid
 .sheet.is-clear { background: none; }
 .sheet.is-veiled::before { opacity: 0; }
 .sheet.no-move::before { transition: none; }
-html.sheet-solid #main, html.sheet-solid .site-header { visibility: hidden; }
+html.sheet-solid #main, html.sheet-solid .site-header, html.sheet-solid .site-footer { visibility: hidden; }
 .sheet.is-gone { opacity: 0; }
 .sheet.is-leaving .sheet-head, .sheet.is-leaving .sheet-close, .sheet.is-leaving #sheetParts { opacity: 0; transition: opacity .25s ease; }
 .sheet-close { position: fixed; z-index: 3; top: max(12px, env(safe-area-inset-top)); left: max(var(--gut), env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: #26262a; color: var(--ink); font: 600 14px/1 var(--font); transition: background-color .2s ease, color .2s ease; }
@@ -166,7 +169,7 @@ html.sheet-solid #main, html.sheet-solid .site-header { visibility: hidden; }
 /* ---------- A scene pack per game, each a block of its own ---------- */
 .rows.is-games { display: grid; gap: 16px; }
 .row.is-game { position: relative; grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr); gap: 0; align-items: stretch; margin: 0; padding: 0; overflow: hidden; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .25s ease; }
-.row.is-game::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0; transform: scaleX(.4); transition: opacity .6s ease, transform .9s var(--ease-out); }
+.row.is-game::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0; transform: scaleX(.4); transition: opacity .6s ease, transform .9s var(--ease-out); }
 .row.is-game:hover::before { opacity: .9; transform: none; }
 .row.is-game:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
 .row.is-game .pack-cover { position: relative; min-height: 100%; overflow: hidden; border-radius: 20px 0 0 20px; isolation: isolate; }
@@ -178,7 +181,7 @@ html.sheet-solid #main, html.sheet-solid .site-header { visibility: hidden; }
 .game-id img { display: block; width: auto; height: clamp(30px, 3.4vw, 46px); max-width: 220px; object-fit: contain; object-position: left bottom; filter: brightness(0) invert(1); }
 .game-word { font: 400 clamp(26px, 2.6vw, 36px)/1 var(--title); letter-spacing: .02em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
 .game-time { position: absolute; z-index: 1; right: 14px; top: 14px; padding: 6px 10px; border-radius: 999px; background: rgba(9, 9, 10, .72); font: 500 12px/1 var(--mono); color: #fff; font-variant-numeric: tabular-nums; pointer-events: none; }
-.row.is-game .row-play { z-index: 2; border-radius: 0; background: rgba(9, 9, 10, .2); }
+.row.is-game .row-play { z-index: 2; border-radius: 0; }
 .row.is-game .row-play i { width: 58px; height: 58px; }
 .row.is-game .row-play svg { width: 17px; height: 17px; }
 .game-side { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: clamp(20px, 2.4vw, 30px); border-left: 1px solid var(--line); }
@@ -218,11 +221,11 @@ html.sheet-solid #main, html.sheet-solid .site-header { visibility: hidden; }
 .row .cover-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
 .row:hover .cover-frame img { transform: scale(1.07); }
 .row .cover-frame::after { display: none; }
-.row-play { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: rgba(9, 9, 10, .35); color: #fff; opacity: 0; transition: opacity .3s ease; }
+.row-play { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: transparent; color: #fff; transition: background-color .3s ease; }
 .row-play i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #09090a; transform: scale(.7); transition: transform .5s var(--ease-out); }
 .row-play svg { width: 13px; height: 13px; margin-left: 2px; }
 .row-play svg path { fill: currentColor; }
-.row:hover .row-play, .row-play:focus-visible { opacity: 1; }
+.row:hover .row-play, .row-play:focus-visible { background: rgba(9, 9, 10, .3); }
 .row:hover .row-play i, .row-play:focus-visible i { transform: scale(1); }
 .row-text { min-width: 0; }
 .row-text h3 { margin: 0; overflow: hidden; font: 600 16px/1.3 var(--font); text-overflow: ellipsis; white-space: nowrap; }
@@ -233,12 +236,17 @@ html.sheet-solid #main, html.sheet-solid .site-header { visibility: hidden; }
 .label.is-entering, .sheet-mw4.is-entering { animation: row-in .45s .1s var(--ease-out) both; }
 
 /* ---------- Full cutscenes: one tab per game, kept in view ---------- */
-.game-switch { position: sticky; z-index: 2; top: 60px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: clamp(24px, 4vh, 40px) 0 20px; padding: 8px 0; background: var(--page); }
+/* A band of the page's colour stays above the tabs, so scenes scrolling by
+   never show through beside the fixed "All scene packs" button. */
+.sheet-part.has-switch { padding-top: clamp(24px, 4vh, 40px); }
+.sheet-part.has-switch::before { content: ""; position: sticky; z-index: 2; top: 0; display: block; height: 60px; margin: 0 -2px -60px; background: var(--page); pointer-events: none; }
+.game-switch { position: sticky; z-index: 3; top: 60px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 20px; padding: 8px 0; background: var(--page); box-shadow: -2px 0 0 var(--page), 2px 0 0 var(--page); }
 .game-switch [role=tab] { display: grid; align-content: center; justify-items: center; gap: 10px; min-height: 92px; padding: 14px 8px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); transition: box-shadow .2s ease, color .2s ease; }
-.game-switch img { display: block; width: auto; height: clamp(20px, 2.8vw, 34px); max-width: 100%; object-fit: contain; filter: brightness(0) invert(1); opacity: .55; transition: opacity .2s ease; }
+.game-switch img { display: block; width: auto; height: clamp(20px, 2.8vw, 34px); max-width: 100%; object-fit: contain; filter: brightness(0) invert(1); opacity: .78; transition: opacity .2s ease; }
+.game-short { display: none; font: 400 22px/1 var(--title); letter-spacing: .03em; white-space: nowrap; }
 .game-switch small { font: 500 12px/1 var(--font); }
 .game-switch [role=tab]:hover { box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); }
-.game-switch [role=tab]:hover img { opacity: .85; }
+.game-switch [role=tab]:hover img { opacity: .92; }
 .game-switch [aria-selected=true], .game-switch [aria-selected=true]:hover { box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
 .game-switch [aria-selected=true] img { opacity: 1; }
 .mw4-mission-run { position: absolute; z-index: 1; right: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px; background: rgba(9, 9, 10, .72); color: #fff; font: 500 12px/1 var(--mono); }
@@ -273,7 +281,7 @@ body[data-world] .quality-tip { border-radius: 12px; }
    Narrower screens
    ===================================================================== */
 @media (max-width: 1100px) {
-  .tiles { --cols: 4; }
+  .tiles { --cols: 4; --soon-cols: 4; }
 }
 @media (max-width: 760px) {
   :root { --head: 58px; }
@@ -288,8 +296,12 @@ body[data-world] .quality-tip { border-radius: 12px; }
   .game-switch { gap: 5px; }
   .game-switch [role=tab] { min-height: 70px; padding: 10px 4px; gap: 7px; border-radius: 10px; }
   .game-switch small { font-size: 11px; }
+  .game-switch img { display: none; }
+  .game-short { display: block; }
   .tiles-page { padding-top: calc(var(--head) + 18px); }
-  .tiles { --cols: 3; --gap: 6px; }
+  .tiles { --cols: 3; --soon-cols: 4; --gap: 6px; }
+  .is-soon .tile-name { font-size: 13px; }
+  .is-soon .tile-text { padding: 7px; }
   .tile-text { padding: 9px; gap: 4px; }
   .tile-name { font-size: 16px; }
   .tile-meta { display: none; }
@@ -301,7 +313,6 @@ body[data-world] .quality-tip { border-radius: 12px; }
   .row.is-game .cover-frame { aspect-ratio: 16 / 9; }
   .row.is-game .pack-cover { border-radius: 16px 16px 0 0; }
   .game-side { padding: 16px; gap: 14px; border-left: 0; border-top: 1px solid var(--line); }
-  .row.is-game .row-play { opacity: 1; background: transparent; }
   .row.is-game .row-play i { width: 46px; height: 46px; }
   .rows.is-clips { grid-template-columns: minmax(0, 1fr); }
   .rows.is-clips .row { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 4px 14px; }
@@ -312,8 +323,10 @@ body[data-world] .quality-tip { border-radius: 12px; }
   .row:not(.is-game) .seg { grid-column: 1; justify-self: start; }
   .row:not(.is-game) .seg, .row:not(.is-game) .row-tag { grid-row: 2; }
   .row:not(.is-game) .action { grid-column: 2; grid-row: 2; justify-self: end; }
-  .row-play { opacity: 1; background: transparent; }
   .row-play i { transform: scale(.8); width: 34px; height: 34px; }
+}
+@media (min-width: 560px) and (max-width: 760px) {
+  .rows.is-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 380px) {
   .row { grid-template-columns: 96px minmax(0, 1fr); }
@@ -386,11 +399,13 @@ body[data-world] .quality-tip { border-radius: 12px; }
 @media (max-width: 900px) {
   :is(.cod-preview, .six-preview).preview-dialog { width: calc(100% - 20px); max-height: calc(100svh - 20px); overflow: auto; }
   :is(.cod-preview, .six-preview) .cp-grid { grid-template-columns: minmax(0, 1fr); max-height: none; }
-  :is(.cod-preview, .six-preview) .cp-stage { padding: 10px; }
+  :is(.cod-preview, .six-preview) .cp-stage { padding: 58px 10px 10px; }
   :is(.cod-preview, .six-preview) .cp-side { border-left: 0; border-top: 1px solid rgba(255,255,255,.07); padding: 18px 16px 20px; overflow: visible; }
   :is(.cod-preview, .six-preview).preview-dialog { position: fixed; }
-  :is(.cod-preview, .six-preview) .preview-close { position: absolute; top: 18px; right: 18px; z-index: 6; background: rgba(0,0,0,.6); backdrop-filter: blur(8px); }
+  :is(.cod-preview, .six-preview) .preview-close { position: absolute; top: 7px; right: 10px; z-index: 6; width: 44px; height: 44px; }
   :is(.cod-preview, .six-preview) .cp-under { flex-direction: column; gap: 4px; }
+  /* The download stays in reach while the rest of the panel scrolls. */
+  :is(.cod-preview, .six-preview) .cp-foot { position: sticky; z-index: 2; bottom: 0; margin: 0 -16px -20px; padding: 12px 16px 16px; background: var(--panel-strong); }
 }
 
 /* ---------- Home: a big Call of Duty card, SIX and "Just added" beside it ---------- */
@@ -460,10 +475,10 @@ body[data-world] .quality-tip { border-radius: 12px; }
 /* SIX preview: the same window, its scene list in the panel */
 .six-preview .cp-side { gap: 16px; }
 .six-preview .cp-browse { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
-.six-preview .preview-seasons { display: flex; gap: 4px; margin: 0; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
-.six-preview .preview-seasons { flex: none; }
-.six-preview .preview-seasons button { flex: 1; height: 34px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 12px; font-weight: 600; }
-.six-preview .preview-seasons button[aria-pressed=true] { background: rgba(255,255,255,.12); border: 0; color: var(--ink); }
+:is(.cod-preview, .six-preview) .preview-seasons { display: flex; gap: 4px; margin: 0; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+:is(.cod-preview, .six-preview) .preview-seasons { flex: none; }
+:is(.cod-preview, .six-preview) .preview-seasons button { flex: 1; height: 34px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 12px; font-weight: 600; }
+:is(.cod-preview, .six-preview) .preview-seasons button[aria-pressed=true] { background: rgba(255,255,255,.12); border: 0; color: var(--ink); }
 .six-preview .preview-list { display: grid; gap: 6px; max-height: none; flex: 1; min-height: 120px; overflow: auto; margin: 0; padding: 0; list-style: none; scrollbar-width: thin; }
 .six-preview .preview-list li + li { margin: 0; }
 .six-preview .preview-episode { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 7px; border: 1px solid transparent; border-radius: 12px; background: rgba(255,255,255,.03); text-align: left; color: var(--ink); }
@@ -496,10 +511,10 @@ body[data-world] .quality-tip { border-radius: 12px; }
 .sx-th { position: relative; overflow: hidden; border-radius: 10px; aspect-ratio: 16 / 9; background: #10151c; }
 .sx-th img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
 .sx-th b { position: absolute; left: 8px; bottom: 4px; font: 400 26px/1 var(--title); color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .75); pointer-events: none; }
-.sx-play { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; border: 0; background: rgba(6, 9, 13, .35); color: #fff; opacity: 0; cursor: pointer; transition: opacity .25s ease; }
-.sx-play i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #09090a; }
-.sx-play svg { width: 13px; height: 13px; fill: currentColor; margin-left: 2px; }
-.sx-ep:hover .sx-play, .sx-play:focus-visible { opacity: 1; }
+.sx-play { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; transition: background-color .25s ease; }
+.sx-play i { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #09090a; }
+.sx-play svg { width: 10px; height: 10px; fill: currentColor; margin-left: 2px; }
+.sx-ep:hover .sx-play, .sx-play:focus-visible { background: rgba(6, 9, 13, .3); }
 .sx-ep:hover .sx-th img { transform: scale(1.04); }
 .sx-text h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .sx-text p { margin: 3px 0 0; color: var(--muted); font: 12px ui-monospace, Consolas, monospace; }
@@ -507,11 +522,27 @@ body[data-world] .quality-tip { border-radius: 12px; }
 .sx-dl i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); color: var(--ink); transition: background .2s ease, color .2s ease, box-shadow .2s ease; }
 .sx-dl svg { width: 15px; height: 15px; }
 .sx-dl:hover i, .sx-dl:focus-visible i { background: var(--ink); color: #0a0f15; box-shadow: none; }
-@media (hover: none) { .sx-play { opacity: 1; background: none; } .sx-play i { width: 26px; height: 26px; position: absolute; right: 6px; bottom: 6px; } .sx-play svg { width: 10px; height: 10px; } }
 @media (max-width: 860px) {
   .sx-head { gap: 16px; padding-bottom: 20px; }
   .sx-head img { width: 68px; height: 68px; border-radius: 14px; }
   .sx-cols { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 22px; }
   .sx-ep { grid-template-columns: 120px minmax(0, 1fr) auto; gap: 12px; }
   .sx-th b { font-size: 22px; }
+}
+
+/* ---------- Footer: the credit request and where to report a problem ---------- */
+.site-footer { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 28px; width: min(1100px, calc(100% - var(--gut) * 2)); margin: 0 auto; padding: 22px 0 max(36px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.6; }
+.site-footer p { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; }
+.site-footer p:first-child { display: block; }
+.site-footer a { display: inline-block; padding: 4px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.site-footer a:hover { text-decoration-color: var(--accent); }
+body[data-world=cod] .tiles-page + .site-footer { width: min(1320px, calc(100% - var(--gut) * 2)); }
+
+/* ---------- Fingers need more room than a pointer ---------- */
+@media (pointer: coarse) {
+  .seg > button { min-height: 44px; }
+  :is(.cod-preview, .six-preview) .preview-seasons button { height: 44px; min-height: 44px; }
+  .mw4-step, .mw4-close, .preview-close, .transfer-close { width: 44px; height: 44px; }
+  body[data-world] .brand { min-width: 44px; min-height: 44px; }
+  .sx-dl i { width: 44px; height: 44px; }
 }

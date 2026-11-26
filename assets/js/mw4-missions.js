@@ -137,7 +137,7 @@
     const scene = scenes[current], file = scene.by[quality];
     poster.src = scene.poster;
     $('.mw4-data-use').textContent = window.archive?.previewDataNotice?.(scene.by['1080p']) || `Preview streams the 1080p file (${scene.by['1080p'].size}). Uses data.`;
-    $('.mw4-kicker').textContent = scene.recap ? 'Campaign recap · separate from the 22 scenes' : `Scene ${scene.no} of ${scenes.filter(item => !item.recap).length}${scene.kind ? ` · ${scene.kind}` : ''}`;
+    $('.mw4-kicker').textContent = scene.recap ? `Campaign recap · separate from the ${scenes.filter(item => !item.recap).length} scenes` : `Scene ${scene.no} of ${scenes.filter(item => !item.recap).length}${scene.kind ? ` · ${scene.kind}` : ''}`;
     $('.mw4-detail-title').textContent = scene.recap ? 'Campaign Recap' : scene.kind ? `${scene.title} · ${scene.kind}` : scene.title;
     $('[data-fact=run]').textContent = scene.run;
     detail.querySelectorAll('.mw4-res input').forEach(input => {

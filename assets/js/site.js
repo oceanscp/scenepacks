@@ -249,9 +249,30 @@
     if (url.hostname === 'mega.nz') return 'Opens on Mega: download from the file page.';
     return files.length > 1 ? 'Choose a file below.' : '';
   }
+  // The button says what pressing it does: a file on Drive or Mega opens its
+  // page there, a release file starts downloading, with its size.
+  function actionText(file) {
+    let host = '';
+    try { host = new URL(file.url).hostname; } catch {}
+    if (host === 'drive.google.com') return 'Open on Google Drive';
+    if (host === 'mega.nz') return 'Open on Mega';
+    return 'Start download' + (file.size ? ' · ' + file.size : '');
+  }
+  function labelAction(file, detail) {
+    const text = file ? actionText(file) : 'Start download';
+    const label = downloadGo.querySelector('span');
+    if (label) label.textContent = text;
+    downloadGo.setAttribute('aria-label', text + ': ' + detail);
+  }
   function closeDownload() {
     pendingFile = null;
     if (downloadDialog?.open) downloadDialog.close();
+  }
+  // The full-screen credit reminder appears once per visit; the download panel
+  // carries the same request every time.
+  function creditOnce(options) {
+    try { if (sessionStorage.getItem('oceansCredited') === 't') return; } catch {}
+    if (window.archiveCredit?.show(options)) try { sessionStorage.setItem('oceansCredited', 't'); } catch {}
   }
   function startDownload() {
     if (!safeFile(pendingFile)) return;
@@ -271,8 +292,19 @@
     document.body.append(link);
     link.click();
     link.remove();
-    closeDownload();
-    window.archiveCredit?.show({ opener, title, poster, provider: new URL(file.url).hostname });
+    // A pack in several files stays open on the next file still to take.
+    const parts = choices ? [...choices.querySelectorAll('button')] : [];
+    const started = parts.find(option => option.getAttribute('aria-pressed') === 'true');
+    if (started && !started.dataset.started) {
+      started.dataset.started = 'true';
+      started.querySelector('.transfer-part-info')?.append(create('small', 'Download started', 'transfer-part-started'));
+    }
+    const next = parts.find(option => !option.disabled && !option.hidden && !option.dataset.started);
+    if (parts.length > 1 && next && downloadDialog?.open) {
+      next.click();
+      next.focus({ preventScroll: true });
+    } else closeDownload();
+    creditOnce({ opener, title, poster, provider: new URL(file.url).hostname });
   }
   function prepareDownload(files, label, opener) {
     if (!downloadDialog || !choices || !downloadGo) return false;
@@ -288,7 +320,7 @@
     $('hitCover').hidden = !details.poster;
     if (details.poster) $('hitCover').src = details.poster;
     else $('hitCover').removeAttribute('src');
-    downloadGo.setAttribute('aria-label', 'Start download: ' + details.title);
+    labelAction(files.length === 1 ? files[0] : files.find(safeFile), details.title);
     downloadGo.disabled = false;
     if ($('downloadFilterWrap')) $('downloadFilterWrap').hidden = true;
     if ($('downloadFilter')) $('downloadFilter').value = '';
@@ -329,11 +361,12 @@
       const button = create('button', '', 'transfer-part');
       button.type = 'button';
       button.disabled = !safeFile(file);
-      button.setAttribute('aria-label', `Select ${name}`);
+      // Its name, length and size are the button's own text; aria-pressed says which is chosen.
       button.setAttribute('aria-pressed', String(index === firstPart));
       const info = create('span', '', 'transfer-part-info');
       info.append(create('strong', name));
-      const facts = resolutionLabel(file.resolution) || '';
+      // Length and size tell the parts apart; the resolution is already a tag above.
+      const facts = [file.run, file.size].filter(Boolean).join(' · ') || resolutionLabel(file.resolution) || '';
       if (facts) info.append(create('small', facts));
       button.append(info, partChoiceIcon());
       button.addEventListener('click', () => {
@@ -345,7 +378,7 @@
           $('downloadSelected').textContent = 'Selected: ' + name;
         }
         choices.querySelectorAll('button').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-        downloadGo.setAttribute('aria-label', `Start download: ${$('hitT').textContent}, ${name}`);
+        labelAction(file, `${$('hitT').textContent}, ${name}`);
       });
       choices.append(button);
     });
@@ -414,10 +447,32 @@
   const video = $('codVideo');
   if (world !== 'cod' || !dialog || !video) return;
   let pack = null;
+  let stream = null;
+  let previewRow = null;
   let part = 0;
   let previewOpener = null;
   let loadId = 0;
   let loadTimer = null;
+  const PREVIEW_QUALITIES = ['4K', '2K', '1080p'];
+  const qualityOf = value => {
+    const width = parseInt(value, 10) || 0;
+    return width >= 3800 ? '4K' : width >= 2500 ? '2K' : width ? '1080p' : '';
+  };
+  // The versions of the opened pack, as its row lists them: { '4K': id, … }.
+  function rowVersions() {
+    try { return JSON.parse(previewRow?.dataset.versions || '{}'); } catch { return {}; }
+  }
+  const packOf = id => typeof COD_PACKS !== 'undefined' && COD_PACKS.find(item => item.id === id) || null;
+  // The preview plays the lightest version with the same files, whatever
+  // quality is chosen for the download: it starts sooner and uses less data.
+  function lightest(selected) {
+    const ids = rowVersions();
+    for (const quality of [...PREVIEW_QUALITIES].reverse()) {
+      const candidate = packOf(ids[quality]);
+      if (candidate && candidate.files.length === selected.files.length && candidate.files.every(file => file.direct !== false && safeFile(file))) return candidate;
+    }
+    return selected;
+  }
   function codStatus(message) {
     $('codPreviewState').textContent = message;
     $('codPreviewState').hidden = !message;
@@ -429,18 +484,9 @@
     $('codPreviewError').hidden = false;
   }
   $('codPreviewError').setAttribute('role', 'alert');
-  function loadPart(index) {
-    if (!pack?.files[index]) return;
-    const restorePartFocus = $('codPreviewParts').contains(document.activeElement);
-    part = index;
-    const id = ++loadId;
-    clearTimeout(loadTimer);
-    video.pause();
-    video.removeAttribute('src');
-    video.replaceChildren();
-    video.preload = 'metadata';
-    $('codPreviewError').hidden = true;
-    const selectedFile = pack.files[index];
+  // Everything the side panel says about the chosen version and part.
+  function describe() {
+    const selectedFile = pack.files[part];
     // Whose pack, large, with its game above it: "Modern Warfare II" / "John Price".
     const [trailerNo, trailerName] = pack.chapter.split(' — ');
     const heading = pack.namedFiles ? [pack.title, selectedFile.name]
@@ -454,14 +500,55 @@
     $('codPreviewLabel').textContent = pack.group === 'trailers' ? 'Trailer preview' : 'Scene preview';
     const run = selectedFile.run || pack.meta.split(' · ')[0];
     const size = selectedFile.size || pack.meta.split(' · ')[1] || '';
-    const width = parseInt(selectedFile.resolution || pack.resolution, 10) || 0;
+    const quality = qualityOf(selectedFile.resolution || pack.resolution);
     $('codSpecRun').textContent = run;
     $('codSpecSize').textContent = size;
-    $('codSpecQuality').textContent = width >= 3800 ? '4K' : width >= 2500 ? '2K' : width ? '1080p' : '—';
+    $('codSpecQuality').textContent = quality || '—';
     $('codPreviewMeta').textContent = (pack.files.length > 1 && !pack.namedFiles ? `Part ${part + 1} · ` : '') + run;
-    $('codPreviewDownloadLabel').textContent = pack.files.length > 1 ? (pack.namedFiles ? 'Download this scene' : `Download part ${part + 1}`) : 'Download this file';
-    video.poster = selectedFile.thumb || pack.poster;
+    // The button names what it saves: "Download 4K · 1.94 GB".
+    const what = pack.files.length > 1 ? (pack.namedFiles ? 'Download this scene' : `Download part ${part + 1}`) : 'Download' + (quality ? ' ' + quality : ' this file');
+    $('codPreviewDownloadLabel').textContent = what + (size ? ' · ' + size : '');
     video.setAttribute('aria-label', `${pack.title}, ${pack.chapter}${pack.files.length > 1 ? ', part ' + (part + 1) : ''}${pack.group === 'trailers' ? '' : ' scene pack'}`);
+    // The quality to download, changed here as on the pack's own row.
+    const group = $('codPreviewQuality');
+    if (!group) return;
+    const ids = rowVersions();
+    const offered = PREVIEW_QUALITIES.filter(quality => packOf(ids[quality]));
+    const hadFocus = group.contains(document.activeElement);
+    group.hidden = offered.length < 2;
+    group.replaceChildren(...(group.hidden ? [] : offered.map(quality => {
+      const button = create('button', quality);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(ids[quality] === pack.id));
+      button.addEventListener('click', () => {
+        const chosen = packOf(ids[quality]);
+        if (!chosen || chosen === pack) return;
+        // The row keeps the same choice, so its Download agrees with this one.
+        previewRow?.querySelector(`.seg [data-q="${quality}"]`)?.click();
+        pack = chosen;
+        if (part >= pack.files.length) part = 0;
+        describe();
+      });
+      return button;
+    })));
+    if (hadFocus) group.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }
+  function loadPart(index) {
+    if (!pack?.files[index]) return;
+    const restorePartFocus = $('codPreviewParts').contains(document.activeElement);
+    part = index;
+    const id = ++loadId;
+    clearTimeout(loadTimer);
+    video.pause();
+    video.removeAttribute('src');
+    video.replaceChildren();
+    video.preload = 'metadata';
+    $('codPreviewError').hidden = true;
+    const selectedFile = pack.files[index];
+    const streamPack = stream?.files[index] ? stream : pack;
+    const streamFile = streamPack.files[index];
+    describe();
+    video.poster = selectedFile.thumb || pack.poster;
     $('codPreviewParts').hidden = pack.files.length === 1;
     $('codPreviewParts').replaceChildren();
     if (pack.namedFiles) {
@@ -492,16 +579,19 @@
     });
     if (restorePartFocus) $('codPreviewParts').querySelector('select, [aria-pressed="true"]')?.focus({ preventScroll: true });
     window.archiveMotion?.sceneChange(dialog);
-    const sourceUrl = previewSource(selectedFile);
-    $('codPreviewDataNote').textContent = previewDataNotice(selectedFile, pack.files.length === 1 ? pack.meta.split(' · ')[1] : '');
-    if (!sourceUrl || selectedFile.direct === false && sourceUrl === selectedFile.url) { codFailed(id); return; }
+    const sourceUrl = previewSource(streamFile);
+    const lighter = streamFile.url !== selectedFile.url && !streamFile.previewUrl;
+    $('codPreviewDataNote').textContent = lighter
+      ? `Preview plays the ${qualityOf(streamFile.resolution || streamPack.resolution) || 'lightest'} file` + (streamFile.size ? ': ' + streamFile.size + '.' : '.') + ' Playing uses data; seeking may load additional data.'
+      : previewDataNotice(streamFile, pack.files.length === 1 ? pack.meta.split(' · ')[1] : '');
+    if (!sourceUrl || streamFile.direct === false && sourceUrl === streamFile.url) { codFailed(id); return; }
     codStatus('Loading preview…');
     const source = create('source');
     source.src = sourceUrl;
     source.type = 'video/mp4';
     source.addEventListener('error', () => codFailed(id));
     video.append(source);
-    attachPreviewTracks(video, selectedFile);
+    attachPreviewTracks(video, streamFile);
     video.load();
     loadTimer = setTimeout(() => {
       if (id === loadId && dialog.open && video.readyState < 3 && $('codPreviewError').hidden) codStatus('Still loading. Large preview files may take longer.');
@@ -516,11 +606,13 @@
     });
   }
   document.querySelectorAll('[data-cod-preview]').forEach(button => button.addEventListener('click', () => {
-    const selected = typeof COD_PACKS !== 'undefined' && COD_PACKS.find(item => item.id === button.dataset.codPreview);
+    const selected = packOf(button.dataset.codPreview);
     if (!selected) { showActionError('This preview is unavailable. Reload this page, or download the original file.'); return; }
     closeDownload();
     pack = selected;
     previewOpener = button;
+    previewRow = button.closest('[data-versions]');
+    stream = lightest(selected);
     if (!dialog.open) dialog.showModal();
     syncMotion();
     loadPart(0);

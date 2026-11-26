@@ -16,7 +16,7 @@
 .transfer-tags li{padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line-strong);font:700 12px/1.4 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .transfer-note{margin-top:14px;color:var(--muted);font-size:13px;line-height:1.55;text-wrap:pretty}
 .transfer-parts:not(:empty){margin-top:18px;border-top:1px solid var(--line)}
-.transfer-part{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:60px;padding:14px 4px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
+.transfer-part{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:60px;padding:14px 12px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
 .transfer-part:hover:not(:disabled){color:var(--mint)}
 .transfer-part[aria-pressed=true]{color:var(--mint)}
 .transfer-part svg{width:20px;height:20px;flex:0 0 20px}
@@ -42,3 +42,5 @@
 .browser-notice .transfer-action{width:100%;margin-top:16px;font-size:15px}
 .browser-notice .browser-notice-status{min-height:1.6em;font-size:14px}
 @media(max-width:480px){.transfer-dialog{padding:24px}.download-dialog.transfer-dialog{padding:0}.transfer-body{padding:0 20px 22px}.transfer-action{width:100%}}
+
+.transfer-part small.transfer-part-started{color:var(--mint);font-weight:600}
