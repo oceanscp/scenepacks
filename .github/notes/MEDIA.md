@@ -2,7 +2,7 @@
 
 The catalog keeps the original download URL in each file entry's `url` field. Preview players support an optional **direct MP4** `previewUrl` and an optional `previewSize` describing that preview's actual size. Downloads always use `url`; selecting a different preview never changes the downloaded file.
 
-Without a valid `previewUrl`, the player streams the original file and says so in the data-use notice. A separate preview URL does not itself guarantee a smaller or faster video: encode and measure the preview before publishing it. The current catalog does not contain separately encoded preview assets, and this change does not claim to have reduced the existing videos' bitrate or download size.
+Without a valid `previewUrl`, SIX streams the episode or part itself. COD campaign previews use the 1080p file. Other COD previews use the lightest matching edition with the same parts. The data-use notice identifies the stream. Changing download quality updates the part sizes and download target while the current stream continues. Measure separate previews before publishing them. The current catalog contains no separately encoded previews.
 
 A file entry can also declare local WebVTT captions:
 

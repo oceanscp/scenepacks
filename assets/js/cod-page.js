@@ -99,7 +99,7 @@
       <div class="pack-cover"><span class="cover-frame"><img src="${pack.poster}" alt="" loading="lazy"></span><span class="game-shade"></span>
         <div class="game-id">${logo ? `<img src="${logo}" alt="" loading="lazy">` : `<span class="game-word">${esc(name || pack.chapter)}</span>`}<h3 class="sr-only" id="${key}">${esc(name || pack.chapter)}</h3></div>
         <span class="game-time">${runOf(pack)}</span>
-        ${canPreview ? `<button class="row-play" type="button" data-cod-preview="${found[first].id}" aria-label="Preview ${esc(label)}, ${first}"><i>${PLAY}</i></button>` : ''}</div>
+        ${canPreview ? `<button class="row-play" type="button" data-cod-preview="${found[first].id}" aria-label="Preview ${esc(label)}, ${lightest}"><i>${PLAY}</i></button>` : ''}</div>
       <div class="game-side">
         <dl class="game-specs"><div><dt>Size</dt><dd data-spec="size">${sizeOf(found[first])}</dd></div><div><dt>Files</dt><dd data-spec="files">${filesOf(found[first])}</dd></div></dl>
         ${choice}
@@ -121,11 +121,10 @@
     const spec = name => rowEl.querySelector(`[data-spec="${name}"]`);
     if (spec('size')) { spec('size').textContent = sizeOf(pack); spec('files').textContent = filesOf(pack); }
     download.setAttribute('aria-label', `Download ${sizeOf(pack)}: ${pack.title}, ${pack.chapter}, ${q}`);
-    // The preview plays the quality picked here.
+    // The preview keeps the lightest stream and carries the selected download edition.
     const play = rowEl.querySelector('[data-cod-preview]');
     if (play && pack.files.every(file => file.direct !== false)) {
       play.dataset.codPreview = pack.id;
-      play.setAttribute('aria-label', `Preview ${pack.title}, ${pack.chapter}, ${q}`);
     }
     const seg = rowEl.querySelector('.seg');
     if (seg) UI.pill(seg);
@@ -196,7 +195,7 @@
     const ids = games.map(game => game.id);
     box.innerHTML = games.map(game => `<button type="button" role="tab" id="${prefix}tab-${game.id}" aria-controls="${prefix}panel-${game.id}" aria-selected="false" tabindex="-1" data-game="${game.id}"><img src="${LOGOS[game.name]}" alt=""><b class="game-short" aria-hidden="true">${SHORT_NAMES[game.name]}</b><span class="sr-only">${esc(game.name)}</span><small>${game.note}</small></button>`).join('');
     const panels = [...box.parentElement.querySelectorAll('.game-panel')];
-    function pick(id, { keepPlace = false } = {}) {
+    function pick(id) {
       box.querySelectorAll('[role=tab]').forEach(tab => {
         const on = tab.dataset.game === id;
         tab.setAttribute('aria-selected', String(on));
@@ -205,11 +204,15 @@
       panels.forEach(panel => { panel.hidden = panel.dataset.game !== id; });
       // An open scene finds its row again now that its grid has a size.
       dispatchEvent(new Event('resize'));
-      if (!keepPlace && sheetEl.scrollTop > box.offsetTop) sheetEl.scrollTop = box.parentElement.offsetTop;
+    }
+    function select(id) {
+      onPick(id);
+      // Only a deliberate game switch resets scrolling. Quality and history keep their position.
+      sheetEl.scrollTop = 0;
     }
     box.addEventListener('click', event => {
       const tab = event.target.closest('[role=tab]');
-      if (tab) onPick(tab.dataset.game);
+      if (tab) select(tab.dataset.game);
     });
     box.addEventListener('keydown', event => {
       if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
@@ -217,10 +220,10 @@
       const index = event.key === 'Home' ? 0 : event.key === 'End' ? ids.length - 1
         : (ids.indexOf(event.target.dataset.game) + (event.key === 'ArrowLeft' ? -1 : 1) + ids.length) % ids.length;
       const next = ids[index];
-      onPick(next);
+      select(next);
       document.getElementById(`${prefix}tab-${next}`).focus();
     });
-    pick(first, { keepPlace: true });
+    pick(first);
     return { pick };
   }
   const gameIds = ['mw1', 'mw2', 'mw3', 'mw4'];
@@ -263,14 +266,22 @@
       if (scene) url.searchParams.set(sceneParam(game), scene);
       if (quality !== '4K') url.searchParams.set('quality', quality);
       url.hash = 'cutscenes';
-      campaignTabs.pick(game, { keepPlace: true });
+      campaignTabs.pick(game);
+      const detail = document.getElementById(game + 'Detail');
+      const reveal = scene && detail?.hidden;
       window.CampaignNavigation?.activate(game, scene, quality);
+      // The shelf opens after routing. Measure the selected row once the sheet is visible.
+      if (reveal) requestAnimationFrame(() => {
+        if (!detail.getClientRects().length || document.querySelector('dialog[open]')) return;
+        detail.scrollIntoView({ block: 'start', behavior: 'instant' });
+        detail.querySelector('.mw4-detail-title').focus({ preventScroll: true });
+      });
     } else {
       window.CampaignNavigation?.activate(null, null);
       if (target === 'trailers') {
         const game = id === 'mw4-trailers' ? 'mw4' : gameIds.includes(params.get('game')) ? params.get('game') : 'mw1';
         url.searchParams.set('game', game); url.hash = 'trailers';
-        trailerTabs.pick(game, { keepPlace: true });
+        trailerTabs.pick(game);
       }
     }
     if (url.href !== location.href) history.replaceState(history.state, '', url);
@@ -326,7 +337,6 @@
   // A link to an MW4 scene opens the cutscenes with that scene.
   if (!location.hash && ['game', 'scene', 'mw1', 'mw2', 'mw3'].some(name => new URLSearchParams(location.search).has(name))) {
     history.replaceState(history.state, '', '#cutscenes');
-    addEventListener('load', () => document.querySelector('.mw4-detail:not([hidden])')?.scrollIntoView({ block: 'center' }));
   }
   // Old addresses still land in the right sheet.
   Shelf.start({ sourceFor, onRoute: syncRoute, aliases: { 'mw4-campaign': 'cutscenes', 'campaign-cutscenes': 'cutscenes', 'mw4-trailers': 'trailers', gameplay: 'price', 'pack-gameplay': 'price', 'pack-price': 'price', 'pack-gaz': 'gaz', 'pack-ghost': 'ghost', 'pack-soap': 'soap', 'pack-valeria': 'valeria', 'pack-archer': 'archer' } });

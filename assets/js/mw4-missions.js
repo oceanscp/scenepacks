@@ -87,7 +87,7 @@
           <button type="button" class="mw4-close" aria-label="Close the scene">${icon('m5 5 10 10M15 5 5 15')}</button>
         </div>
       </div>
-      <dl class="mw4-facts"><div><dt>Duration</dt><dd data-fact="run"></dd></div></dl>
+      <dl class="mw4-facts"><div><dt>Duration</dt><dd data-fact="run"></dd></div><div data-fact="silent" hidden><dt>Audio</dt><dd>No audio</dd></div></dl>
       <fieldset class="mw4-res"><legend>Resolution</legend>${QUALITIES.map(q => `<label><input type="radio" name="${prefix}-quality" value="${q}"><span class="mw4-res-face"><b>${q}</b><em data-size></em></span></label>`).join('')}</fieldset>
       <p class="mw4-res-note" role="status"></p>
       <div class="mw4-phone-tip" hidden><span class="mw4-tip-icon">${PHONE_ICON}</span><p><strong>On a phone?</strong> <span class="mw4-tip-text"></span></p><div class="mw4-tip-picks"><button type="button" data-quality="2K"></button><button type="button" data-quality="1080p"></button></div></div>
@@ -136,10 +136,11 @@
   function render() {
     const scene = scenes[current], file = scene.by[quality];
     poster.src = scene.poster;
-    $('.mw4-data-use').textContent = window.archive?.previewDataNotice?.(scene.by['1080p']) || `Preview streams the 1080p file (${scene.by['1080p'].size}). Uses data.`;
+    $('.mw4-data-use').textContent = window.archive?.previewDataNotice?.(scene.by['1080p'], '', '1080p') || `Preview streams the 1080p file (${scene.by['1080p'].size}). Uses data.`;
     $('.mw4-kicker').textContent = scene.recap ? `Campaign recap · separate from the ${scenes.filter(item => !item.recap).length} scenes` : `Scene ${scene.no} of ${scenes.filter(item => !item.recap).length}${scene.kind ? ` · ${scene.kind}` : ''}`;
     $('.mw4-detail-title').textContent = scene.recap ? 'Campaign Recap' : scene.kind ? `${scene.title} · ${scene.kind}` : scene.title;
     $('[data-fact=run]').textContent = scene.run;
+    $('[data-fact=silent]').hidden = file.audio !== 'No associated audio';
     detail.querySelectorAll('.mw4-res input').forEach(input => {
       const variant = scene.by[input.value], face = input.nextElementSibling;
       input.checked = input.value === quality;
@@ -176,7 +177,11 @@
       if (next.offsetTop !== card.offsetTop) break;
       last = next;
     }
-    if (last.nextElementSibling !== detail) last.after(detail);
+    if (last.nextElementSibling !== detail) {
+      const focused = detail.contains(document.activeElement) && document.activeElement;
+      last.after(detail);
+      if (focused) focused.focus({ preventScroll: true });
+    }
     const cardBox = card.getBoundingClientRect(), gridBox = grid.getBoundingClientRect();
     detail.style.setProperty('--notch', `${cardBox.left - gridBox.left + cardBox.width / 2}px`);
   }
@@ -193,7 +198,7 @@
   function close() {
     const returnTo = opener;
     stopPreview(); open = false; render(); saveUrl();
-    if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+    if (returnTo?.isConnected) returnTo.focus();
   }
 
   grid.addEventListener('click', event => {
@@ -211,10 +216,13 @@
     const index = current + Number(button.dataset.step);
     opener = grid.querySelector(`[data-scene="${index}"]`) || opener;
     show(index);
+    if (button.disabled) $('.mw4-detail-title').focus({ preventScroll: true });
     detail.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
   }));
-  detail.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
+  // WebKit can leave focus on a dismissed download dialog until its close event.
+  // Let the visible scene handle Escape before the sheet, wherever focus is.
+  document.addEventListener('keydown', event => {
+    if (open && event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
       event.preventDefault(); event.stopPropagation(); close();
     }
   });

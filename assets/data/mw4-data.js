@@ -666,7 +666,7 @@ const MW4_VARIANT_PACKS = [
             "url": "https://github.com/oceanscp/scenepacks/releases/download/mw4-scenepack-versions/MW4-Campaign-20-Kill-Archer-Intro-1080p-Stereo.mp4",
             "name": "20 — Kill Archer · Intro",
             "run": "4:50",
-            "size": "391.5 MB",
+            "size": "391.6 MB",
             "direct": true,
             "audio": "English · stereo",
             "resolution": "1920 × 816",

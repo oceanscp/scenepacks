@@ -7,7 +7,7 @@ var previewError = document.getElementById("previewError");
 var previewList = document.getElementById("previewList");
 var previewParts = document.getElementById("previewParts");
 var previewFiles = [], previewIndex = -1, previewOpener = null, previewLoad = 0;
-var previewTarget = 0, previewTimer = null, previewPendingLink = null;
+var previewTarget = 0, previewTimer = null;
 function padEpisode(n){ return String(n).padStart(2, "0"); }
 function episodeText(value){
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -94,9 +94,6 @@ function loadPreview(index, time){
       (part.part === current.part) + '" class="cp-part"><img src="' + (part.thumb || SHOTS[current.season] + padEpisode(current.ep) + '.jpg') + '" alt="" loading="lazy"><span><strong>Part ' + part.part + '</strong><small>' + part.run + (part.size ? ' · ' + part.size : '') + '</small></span>' + (part.part === current.part ? '<span class="cp-now">Playing</span>' : '') + '</button>';
   }).join("");
   drawPreviewList(current.season);
-  // The address names the open scene, so it can be copied and shared.
-  var sceneHash = "#preview=s" + current.season + "-e" + padEpisode(current.ep) + "-p" + current.part;
-  if (location.hash.split("&")[0] !== sceneHash) history.replaceState(history.state, "", location.pathname + location.search + sceneHash);
   if (focusWasInsideList) previewList.querySelector('[aria-current="true"]').focus({preventScroll:true});
   if (focusWasInsideParts){
     var selectedPart = previewParts.querySelector('[aria-pressed="true"]');
@@ -129,6 +126,15 @@ function openPreview(season, episode, part, opener, time){
     return item.season === Number(season) && item.ep === Number(episode) && item.part === (Number(part) || 1);
   });
   if (index < 0) return;
+  var current = previewFiles[index];
+  var hash = "#preview=s" + current.season + "-e" + padEpisode(current.ep) + "-p" + current.part;
+  if (time) hash += "&t=" + time;
+  // Keep the catalogue one Back away, even after changing episode or part.
+  if (!preview.open && opener) {
+    history.pushState({ ...history.state, oceansPreviewEntry: true }, "", hash);
+  } else if (location.hash !== hash) {
+    history.replaceState(history.state, "", hash);
+  }
   if (!preview.open){
     previewOpener = opener || document.querySelector('[data-preview][data-season="' + season + '"][data-episode="' + episode + '"]');
     window.archive.closeDownload();
@@ -139,6 +145,7 @@ function openPreview(season, episode, part, opener, time){
   loadPreview(index, time);
 }
 function releasePreview(){
+  if (preview.open) return;
   ++previewLoad;
   clearTimeout(previewTimer);
   previewVideo.pause();
@@ -148,10 +155,12 @@ function releasePreview(){
   previewVideo.load();
   previewIndex = -1;
   document.body.classList.remove("preview-open");
-  // A closed scene no longer belongs in the address: reloading stays closed,
-  // and opening the same shared link again fires a new hashchange.
-  if (/^#preview=/.test(location.hash)) history.replaceState(history.state, "", location.pathname + location.search);
-  if (previewOpener && previewOpener.isConnected) previewOpener.focus({preventScroll:true});
+  // Browser Back already changed the address. Only undo our own entry on explicit close.
+  if (readPreviewLink()) {
+    if (history.state?.oceansPreviewEntry) history.back();
+    else history.replaceState(history.state, "", location.pathname + location.search);
+  }
+  if (previewOpener?.isConnected && !document.querySelector("dialog[open]")) previewOpener.focus({preventScroll:true});
 }
 function closePreview(){ if (preview.open) preview.close(); }
 preview.addEventListener("close", releasePreview);
@@ -214,22 +223,17 @@ function readPreviewLink(){
   var valid = previewFiles.some(function(item){ return item.season === Number(match[1]) && item.ep === Number(match[2]) && item.part === Number(match[3]); });
   return valid ? {season:Number(match[1]), ep:Number(match[2]), part:Number(match[3]), time:Number(seconds)} : null;
 }
-function openPendingPreview(){
-  if (!previewPendingLink) return;
-  var link = previewPendingLink;
-  previewPendingLink = null;
+function syncPreviewLink(){
+  var link = readPreviewLink();
+  if (!link) { closePreview(); return; }
   openPreview(link.season, link.ep, link.part, null, link.time);
 }
-previewPendingLink = readPreviewLink();
-addEventListener("hashchange", function(){
-  previewPendingLink = readPreviewLink();
-  openPendingPreview();
-});
+addEventListener("hashchange", syncPreviewLink);
 document.addEventListener("visibilitychange", function(){ if (document.hidden && preview.open) previewVideo.pause(); });
 
 
 
 window.archive.openPreview=openPreview;
 addEventListener("resize",function(){if(preview.open)alignPreviewSelection();},{passive:true});
-openPendingPreview();
+syncPreviewLink();
 })();

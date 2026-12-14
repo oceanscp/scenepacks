@@ -160,6 +160,9 @@ html.sheet-solid #main, html.sheet-solid .site-header, html.sheet-solid .site-fo
 .sheet-head { display: grid; gap: 12px; min-width: 0; padding-bottom: 4px; }
 .sheet-title { margin: 0; font: 400 clamp(38px, 7vw, 96px)/.9 var(--title); text-transform: uppercase; overflow-wrap: anywhere; }
 .sheet-title:focus { outline: none; }
+@media (max-width: 340px) {
+  .sheet-title { font-size: 34px; }
+}
 .sheet-meta { margin: 0; font: 500 13px/1.4 var(--mono); color: var(--muted); }
 .sheet-part { display: block; }
 .sheet-part[hidden] { display: none; }

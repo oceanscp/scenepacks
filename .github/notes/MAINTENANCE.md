@@ -19,7 +19,7 @@ Check a small phone viewport and a desktop viewport. For a change to scene navig
 
 1. Publish the intended files on GitHub Releases or the provider. Preserve existing download URLs whenever possible.
 2. Update `assets/data/archive-data.js` for character packs, gameplay, trailers or SIX episodes. Update `assets/data/mw4-data.js` or `assets/data/cuts-data.js` for individual campaign scenes.
-3. Supply an existing poster under `assets/images/`, the actual duration and file size, resolution and frame rate. Put alternative versions under `editions`. Use `direct: false` for provider pages such as Drive.
+3. Supply an existing poster under `assets/images/`, the actual duration and file size, resolution and frame rate. Compute decimal GB from release bytes divided by 1,000,000,000 and MB from bytes divided by 1,000,000. Round after summing multipart files. Put alternative versions under `editions`. Use `direct: false` for provider pages such as Drive.
 4. Keep scene identity and order aligned across all campaign editions. Confirm that each preview points to the intended scene and that changing quality selects the intended file.
 5. Update `quality.html` when supported formats or size limits change. Complete campaign files on Drive exceed 2 GB; do not claim that every file on the site is below that limit.
 6. Run the checks and verify the edited pack in the local browser.

@@ -14,6 +14,21 @@ for (const filename of ['archive-data.js', 'mw4-data.js', 'cuts-data.js']) {
 }
 const { COD_PACKS, EPISODES, SHOTS } = JSON.parse(vm.runInContext('JSON.stringify({ COD_PACKS, EPISODES, SHOTS })', context));
 
+test('SIX and MW4 display rounded decimal release sizes', () => {
+  const bytes = [
+    [1959342260, 1960167785, 1960269274, 1962295741, 1960103934, 1959427828, 1961682735, 1459007190, 1491156695],
+    [1612295238, 1958490394, 1395638428, 1199436529, 929536599, 1349059909, 1328203226, 1330746970, 1446704696, 1960179084]
+  ];
+  const gb = value => (value / 1e9).toFixed(2) + ' GB';
+  bytes.forEach((season, i) => {
+    const files = EPISODES[i + 1].flatMap(ep => ep.parts || [ep]);
+    assert.deepEqual(files.map(file => file.size), season.map(gb));
+  });
+  assert.equal(EPISODES[1][4].size, gb(bytes[0][4] + bytes[0][5]));
+  const mw4 = COD_PACKS.find(pack => pack.id === 'mw4-campaign-individual');
+  assert.equal(mw4.editions['1080p'].files[19].size, (391550215 / 1e6).toFixed(1) + ' MB');
+});
+
 function localReference(reference, parent) {
   if (!reference || /^(?:#|data:|mailto:|tel:|javascript:)/i.test(reference)) return;
   let pathname;
