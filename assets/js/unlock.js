@@ -14,6 +14,7 @@
     used: 'This key is already in use in another browser. Get your own free one.',
     expired: 'This key has expired. Get a new free one.',
     limit: 'You’ve used every download for this file.',
+    plays: 'You’ve opened this video too many times. You can still download it.',
     server: 'The download server isn’t answering. Your key is still good: try again in a minute.'
   };
   function say(text, bad, link) {
@@ -38,10 +39,10 @@
   }
   const until = at => 'Your key works in this browser until ' + new Date(at).toLocaleString('en', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + '.';
 
-  function icon() {
+  function icon(d = 'M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3') {
     const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
     s.setAttribute('viewBox', '0 0 20 20'); s.setAttribute('fill', 'none'); s.setAttribute('aria-hidden', 'true');
-    for (const [k, v] of Object.entries({ d: 'M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) p.setAttribute(k, v);
+    for (const [k, v] of Object.entries({ d, stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) p.setAttribute(k, v);
     s.append(p); return s;
   }
 
@@ -70,7 +71,12 @@
     b.setAttribute('aria-label', [f.left < 1 ? 'No downloads left for' : 'Download', part.title, part.label, f.quality, f.size].filter(Boolean).join(' '));
     b.disabled = f.left < 1;
     b.addEventListener('click', () => download(f, b, part));
-    part.box.append(about, b);
+    const w = el('button', '', 'watch'); w.type = 'button';
+    w.append(icon('M6 4v12l10-6Z'), el('span', 'Watch'));
+    w.setAttribute('aria-label', ['Watch', part.title, part.label, f.quality].filter(Boolean).join(' '));
+    w.addEventListener('click', () => watch(part, f));
+    const acts = el('div', '', 'acts'); acts.append(w, b);
+    part.box.append(about, acts);
     if (f.started && f.left > 0) part.box.append(el('p', f.left === 1 ? '1 download left' : f.left + ' downloads left', 'left'));
   }
 
@@ -89,6 +95,57 @@
       location.href = data.url;
     }
   }
+
+  // The player streams the real file, through a link that GitHub drops after an hour.
+  // A link is kept for 50 minutes, so opening the same video again costs nothing.
+  const player = $('player'), video = $('video'), links = new Map();
+  let turn = 0, playing = null, lastStart = 0;
+  function note(text) { $('playerStatus').textContent = text; $('playerStatus').hidden = !text; }
+  async function load(f, at = 0, renew) {
+    const id = ++turn;
+    playing.file = f;
+    video.pause(); video.removeAttribute('src'); video.load();
+    [...$('playerQuality').children].forEach(n => n.setAttribute('aria-pressed', n.textContent === f.quality));
+    note('Loading video…');
+    let link = links.get(f.id);
+    if (renew || !link || link.until < Date.now()) {
+      const data = await call('/watch', { file: f.id });
+      if (!data.error) {
+        link = { url: data.url, until: Date.now() + 3e6 }; links.set(f.id, link);
+        $('facts').textContent = until(data.expiresAt);
+      }
+      if (id !== turn || !player.open) return;
+      if (data.error) { note(messages[data.error] || messages.server); return; }
+    }
+    lastStart = Date.now();
+    video.src = link.url;
+    if (at) video.currentTime = at;
+    video.play().catch(e => { if (id === turn && e.name === 'NotAllowedError') note(''); });
+  }
+  function watch(part, f) {
+    playing = { part };
+    $('playerTitle').textContent = [part.title, part.label].filter(Boolean).join(', ');
+    const seg = $('playerQuality');
+    seg.replaceChildren(...part.files.map(x => {
+      const b = el('button', x.quality); b.type = 'button';
+      b.addEventListener('click', () => { if (x !== playing.file) load(x, video.currentTime); });
+      return b;
+    }));
+    seg.parentElement.hidden = part.files.length < 2;
+    player.showModal();
+    load(f);
+  }
+  ['playing', 'canplay'].forEach(name => video.addEventListener(name, () => note('')));
+  video.addEventListener('waiting', () => note('Buffering…'));
+  video.addEventListener('error', () => {
+    if (!player.open || !video.getAttribute('src')) return;
+    // An old link has run out: ask for a new one and carry on from the same second.
+    if (Date.now() - lastStart > 6e4) load(playing.file, video.currentTime, true);
+    else { links.delete(playing.file.id); note('This video won’t play here. Try another quality, or download it.'); }
+  });
+  $('playerClose').addEventListener('click', () => player.close());
+  player.addEventListener('click', e => { if (e.target === player) player.close(); });
+  player.addEventListener('close', () => { turn++; video.pause(); video.removeAttribute('src'); video.load(); note(''); });
 
   function enter(data) {
     const items = group(data.files), rows = $('rows'), parts = [];
@@ -138,7 +195,7 @@
 
     $('listTitle').textContent = items.length === 1 ? '1 scene pack' : items.length + (wide ? ' scene packs' : ' videos');
     $('facts').textContent = data.expiresAt ? until(data.expiresAt)
-      : `Your ${data.hours || 72} hours start with the first download. You can download each file ${data.tries || 3} times.`;
+      : `Your ${data.hours || 72} hours start when you first watch or download. You can download each file ${data.tries || 3} times.`;
     $('facts').hidden = false; form.hidden = true; $('open').hidden = false;
     document.body.classList.add('opened'); say(''); scrollTo(0, 0);
     $('title').focus({ preventScroll: true });

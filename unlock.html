@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://*.workers.dev; media-src https://release-assets.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
@@ -11,10 +11,10 @@
 <title>Unlock your pack — Ocean’s Scenepacks</title>
 <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/images/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/unlock.css?v=4">
+<link rel="stylesheet" href="assets/css/unlock.css?v=5">
 <script src="assets/data/unlock-packs.js?v=4" defer></script>
 <script src="assets/js/unlock-config.js?v=4" defer></script>
-<script src="assets/js/unlock.js?v=4" defer></script>
+<script src="assets/js/unlock.js?v=5" defer></script>
 </head>
 <body>
 <header class="top">
@@ -33,7 +33,7 @@
           <button id="paste" type="button" hidden>Paste</button>
         </div>
         <button id="go" type="submit">Unlock</button>
-        <p id="help">One key, one person. It locks to this browser at your first download.</p>
+        <p id="help">One key, one person. It locks to this browser when you first watch or download.</p>
       </form>
       <p id="facts" hidden></p>
       <p id="status" role="status"></p>
@@ -48,5 +48,19 @@
     <ul id="rows"></ul>
   </section>
 </main>
+<dialog id="player" aria-labelledby="playerTitle">
+  <div class="player-head">
+    <h2 id="playerTitle"></h2>
+    <button id="playerClose" type="button" aria-label="Close video"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+  </div>
+  <div class="screen">
+    <video id="video" controls controlslist="nodownload" playsinline preload="metadata" aria-labelledby="playerTitle"></video>
+    <p id="playerStatus" role="status" hidden></p>
+  </div>
+  <div class="player-foot">
+    <p>Stutters? Pick a lower quality.</p>
+    <div class="seg" id="playerQuality" role="group" aria-label="Playback quality"></div>
+  </div>
+</dialog>
 </body>
 </html>
