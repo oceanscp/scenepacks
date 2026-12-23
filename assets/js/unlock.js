@@ -108,7 +108,16 @@
     if (!data.error) {
       setTimeout(() => { if (status.textContent === 'Download started.') say(''); }, 6000);
       location.href = data.url;
+      setTimeout(creditOnce, 1200, f, part);
     }
+  }
+
+  // The site's credit reminder, once per visit, when the first download has started.
+  function creditOnce(f, part) {
+    try { if (sessionStorage.getItem('oceansCreditedDownload') === 't') return; } catch {}
+    if (player.open) return;
+    const title = [...new Set([info.title, part.title, part.label])].filter(Boolean).join(' · ');
+    if (window.archiveCredit?.show({ title, poster: f.poster, opener: document.activeElement })) try { sessionStorage.setItem('oceansCreditedDownload', 't'); } catch {}
   }
 
   // The player streams the real file, through a link that GitHub drops after an hour.

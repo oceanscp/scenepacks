@@ -135,7 +135,7 @@ const { startServer, launchBrowser, blockExternal } = require('./test-helpers.cj
     assert.deepEqual([...new Set(links.map(item => item.product))].sort(), Object.keys(products).sort(), 'every product has a button');
     for (const item of links) {
       assert(item.open, item.product + ' opens the panel');
-      assert.equal(item.link, 'https://payhip.com/oceanxae#page-custom');
+      assert.equal(item.link, 'https://payhip.com/oceanxae#content-section-ZGX8Q7LrGq');
       assert.equal(item.name, products[item.product]);
       assert.equal(item.key, 'unlock.html?pack=' + item.product);
     }

@@ -228,7 +228,7 @@
     if (details.poster) $('hitCover').src = details.poster;
     else $('hitCover').removeAttribute('src');
     downloadGo.dataset.product = product.name;
-    downloadGo.setAttribute('aria-label', `Get my free key: opens the Payhip store in a new tab. Look for ${product.name}`);
+    downloadGo.setAttribute('aria-label', `Get my free key: opens the Payhip store in a new tab. Open Scenepacks there and order ${product.name}`);
     $('hitKey').href = 'unlock.html?pack=' + product.id;
     if (!downloadDialog.open) downloadDialog.showModal();
     downloadGo.focus({ preventScroll: true });
