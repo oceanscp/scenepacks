@@ -112,7 +112,7 @@
     stopPreview();
     const id = load, scene = scenes[current];
     video = document.createElement('video');
-    video.className = 'mw4-video'; video.controls = true; video.playsInline = true; video.preload = 'auto'; video.poster = scene.poster;
+    video.className = 'mw4-video'; video.controls = true; video.controlsList?.add('nodownload'); video.playsInline = true; video.preload = 'auto'; video.poster = scene.poster;
     video.setAttribute('aria-label', `${scene.title} ${scene.kind || ''} preview in 1080p`);
     video.addEventListener('error', () => { if (id === load) { clearTimeout(slow); state.hidden = true; failure.hidden = false; } });
     ['playing', 'canplay'].forEach(name => video.addEventListener(name, () => { if (id === load) { clearTimeout(slow); state.hidden = true; } }));

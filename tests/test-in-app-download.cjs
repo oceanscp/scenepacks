@@ -1,7 +1,7 @@
 'use strict';
 // Run with npm run test:e2e. PLAYWRIGHT_EXECUTABLE_PATH selects an installed Chromium.
-// Uses a local static server, disposable Chrome contexts and tiny intercepted
-// attachments. No original video payload is fetched.
+// Uses a local static server and disposable Chrome contexts. Payhip is
+// intercepted and no original video payload is fetched.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,7 +28,7 @@ fs.mkdirSync(captureDir, { recursive: true });
     await context.route('**/*', async request => {
       if (new URL(request.request().url()).origin === origin) return request.continue();
       external.push(request.request().url());
-      if (request.request().url().includes('/releases/download/')) return request.fulfill({ status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="test.mp4"' }, body: 'intercepted test attachment' });
+      if (request.request().url().startsWith('https://payhip.com/')) return request.fulfill({ status: 200, contentType: 'text/html', body: 'intercepted Payhip page' });
       return request.abort();
     });
     const page = await context.newPage();
@@ -67,10 +67,10 @@ fs.mkdirSync(captureDir, { recursive: true });
       check(await page.locator('#hit').isVisible() && !await page.locator('#browserNotice').count(), `${name}: a TikTok referrer does not block the normal download panel`);
       await context.close();
     }
-    for (const [route, selector] of [['cod.html#price', '[data-download-pack="mw1"]'], ['cod.html#cutscenes', '[data-download-pack="cuts1"]'], ['six.html', '[data-download-episode="5"][data-season="1"]']]) {
+    for (const [route, selector] of [['cod.html#price', '[data-download-pack="mw1"]'], ['cod.html#trailers', '[data-download-pack="mw1-trailer-reveal-trailer"]'], ['six.html', '[data-download-episode="5"][data-season="1"]']]) {
       const { page, context, external } = await open(tiktok, route);
       await page.locator(selector).click();
-      check(await page.locator('#browserNotice').isVisible() && external.length === 0, `${route} ${selector}: multipart/provider downloads use the same guard`);
+      check(await page.locator('#browserNotice').isVisible() && external.length === 0, `${route} ${selector}: every kind of pack uses the same guard`);
       await page.evaluate(() => {
         window.__copiedLink = '';
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.__copiedLink = text; } } });
@@ -101,13 +101,13 @@ fs.mkdirSync(captureDir, { recursive: true });
     }
     const { page, context, external } = await open(`${iphone} Version/18.0 Mobile/15E148 Safari/604.1`);
     await page.locator(download).click();
-    const expected = await page.evaluate(() => EPISODES[1][0].url);
-    const attachment = page.waitForEvent('download');
+    const popup = context.waitForEvent('page');
     await page.locator('#hitGo').click();
-    await attachment;
+    await (await popup).waitForLoadState();
     await page.waitForSelector('#creditScreen[open]');
-    check(external.includes(expected), 'External mobile browser: Start download preserves the exact original file URL');
-    check(await page.locator('#creditScreen').isVisible(), 'External mobile browser: Start download retains the credit reminder');
+    check((await popup).url() === 'https://payhip.com/oceanxae', 'External mobile browser: the panel opens the Payhip store in a new tab');
+    check(!external.some(url => url.includes('/releases/download/')), 'External mobile browser: no file is downloaded from the site');
+    check(await page.locator('#creditScreen').isVisible(), 'External mobile browser: opening Payhip retains the credit reminder');
     await context.close();
     const compact = await open(tiktok, 'six.html', { viewport: { width: 320, height: 640 } });
     await compact.page.locator(download).click();

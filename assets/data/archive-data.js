@@ -41,63 +41,6 @@ var COD_PACKS = [
   {"id":"mw2","collection":"cod","group":"price","title":"John Price","chapter":"Modern Warfare II","poster":"assets/images/cod/price-mw2.jpg","meta":"9:31 · 1.88 GB · one file","files":[{"url":"https://github.com/oceanscp/scenepacks/releases/download/scenepacks-v2/Price-MW2-4K.mp4","name":"MW2","run":"9:31","size":"1.88 GB","direct":true,"resolution":"3840 × 1634"}],"fps":"30 FPS","resolution":"3840 × 1634","count":"01 file","editions":{"2K":{"meta":"9:31 · 1.75 GB · one file","resolution":"2560 × 1088","files":[{"url":"https://github.com/oceanscp/scenepacks/releases/download/scenepacks-v2/Price-MW2-2K.mp4","name":"MW2","run":"9:31","size":"1.75 GB","direct":true,"resolution":"2560 × 1088"}]},"1080p":{"meta":"9:31 · 1.45 GB · one file","resolution":"1920 × 816","files":[{"url":"https://github.com/oceanscp/scenepacks/releases/download/scenepacks-v2/Price-MW2-1080p.mp4","name":"MW2","run":"9:31","size":"1.45 GB","direct":true,"resolution":"1920 × 816"}]}}},
   {"id":"mw3","collection":"cod","group":"price","title":"John Price","chapter":"Modern Warfare III","poster":"assets/images/cod/price-mw3.jpg","meta":"15:27 · 1.91 GB · one file","files":[{"url":"https://github.com/oceanscp/scenepacks/releases/download/scenepacks-v2/Price-MW3-4K.mp4","name":"MW3","run":"15:27","size":"1.91 GB","direct":true,"resolution":"3840 × 1634"}],"fps":"30 FPS","resolution":"3840 × 1634","count":"01 file","editions":{"2K":{"meta":"15:27 · 1.91 GB · one file","resolution":"2560 × 1088","files":[{"url":"https://github.com/oceanscp/scenepacks/releases/download/scenepacks-v2/Price-MW3-2K.mp4","name":"MW3","run":"15:27","size":"1.91 GB","direct":true,"resolution":"2560 × 1088"}]},"1080p":{"meta":"15:27 · 1.84 GB · one file","resolution":"1920 × 816","files":[{"url":"https://github.com/oceanscp/scenepacks/releases/download/scenepacks-v2/Price-MW3-1080p.mp4","name":"MW3","run":"15:27","size":"1.84 GB","direct":true,"resolution":"1920 × 816"}]}}},
   {
-    "id": "cuts1",
-    "collection": "cod",
-    "group": "cutscenes",
-    "title": "Campaign cutscenes",
-    "chapter": "Modern Warfare",
-    "poster": "assets/images/cod/cuts-mw1.jpg",
-    "meta": "29:56 · 4.14 GB · on Google Drive",
-    "files": [
-      {
-        "url": "https://drive.google.com/file/d/1KIoVIZACKLsK_r3O-n5mFVwWyYAZ82R8/view",
-        "name": "MW1 cutscenes",
-        "direct": false
-      }
-    ],
-    "fps": "30 FPS",
-    "resolution": "3840 × 1634",
-    "count": "01 file"
-  },
-  {
-    "id": "cuts2",
-    "collection": "cod",
-    "group": "cutscenes",
-    "title": "Campaign cutscenes",
-    "chapter": "Modern Warfare II",
-    "poster": "assets/images/cod/cuts-mw2.jpg",
-    "meta": "41:26 · 5.74 GB · on Google Drive",
-    "files": [
-      {
-        "url": "https://drive.google.com/file/d/1Af3usYrD51ijCPFDmdiSHi7KLD3TVHdq/view",
-        "name": "MW2 cutscenes",
-        "direct": false
-      }
-    ],
-    "fps": "30 FPS",
-    "resolution": "3840 × 1634",
-    "count": "01 file"
-  },
-  {
-    "id": "cuts3",
-    "collection": "cod",
-    "group": "cutscenes",
-    "title": "Campaign cutscenes",
-    "chapter": "Modern Warfare III",
-    "poster": "assets/images/cod/cuts-mw3.jpg",
-    "meta": "54:00 · 5.67 GB · on Google Drive",
-    "files": [
-      {
-        "url": "https://drive.google.com/file/d/1iTuCPOnDDlZ5LggPpO0OS-k0KJ45W1Jx/view",
-        "name": "MW3 cutscenes",
-        "direct": false
-      }
-    ],
-    "fps": "30 FPS",
-    "resolution": "3840 × 1634",
-    "count": "01 file"
-  },
-  {
     "id": "mw4-trailer-1",
     "collection": "cod",
     "group": "trailers",

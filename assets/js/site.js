@@ -38,9 +38,7 @@
   syncMotion();
 
   const downloadDialog = $('hit');
-  const choices = $('downloadChoices');
   const downloadGo = $('hitGo');
-  let pendingFile = null;
   let downloadOpener = null;
   let browserNotice = null;
   let browserNoticeOpener = null;
@@ -59,7 +57,6 @@
   }
   function warnInAppBrowser(opener) {
     if (!mobileInAppBrowser()) return false;
-    pendingFile = null;
     if (downloadDialog?.open) closeDownload();
     if (!browserNotice) {
       browserNotice = create('dialog', '', 'transfer-dialog browser-notice');
@@ -208,7 +205,7 @@
         tags: [resolutionLabel(firstFile.resolution), firstFile.audio === 'No associated audio' ? 'No audio' : ''],
         poster: firstFile.poster || codPack.poster
       };
-      const cutscenes = codPack.group === 'cutscenes' || codPack.group === 'trailers';
+      const trailer = codPack.group === 'trailers';
       if (codPack.group === 'gameplay') return {
         title: codPack.chapter,
         context: '',
@@ -216,8 +213,8 @@
         poster: cover?.getAttribute('src') || codPack.poster
       };
       return {
-        title: cutscenes ? codPack.chapter : codPack.title,
-        context: cutscenes ? codPack.title : codPack.chapter,
+        title: trailer ? codPack.chapter : codPack.title,
+        context: trailer ? codPack.title : codPack.chapter,
         tags: [resolutionLabel(firstFile.resolution || codPack.resolution), onePart ? `Part ${index + 1}` : ''],
         poster: cover?.getAttribute('src') || codPack.poster
       };
@@ -243,30 +240,23 @@
     if (!width) return value;
     return width >= 3800 ? '4K' : width >= 2500 ? '2K' : width >= 1900 ? '1080p' : value;
   };
-  // Only what the visitor has to do differently gets a note.
-  function downloadNote(files) {
-    const url = new URL((files.find(safeFile) || files[0]).url);
-    if (url.hostname === 'drive.google.com') return 'Opens on Google Drive: use the download arrow on the file page.';
-    if (url.hostname === 'mega.nz') return 'Opens on Mega: download from the file page.';
-    return files.length > 1 ? 'Choose a file below.' : '';
-  }
-  // The button says what pressing it does: a file on Drive or Mega opens its
-  // page there, a release file starts downloading, with its size.
-  function actionText(file) {
-    let host = '';
-    try { host = new URL(file.url).hostname; } catch {}
-    if (host === 'drive.google.com') return 'Open on Google Drive';
-    if (host === 'mega.nz') return 'Open on Mega';
-    return 'Start download' + (file.size ? ' · ' + file.size : '');
-  }
-  function labelAction(file, detail) {
-    const text = file ? actionText(file) : 'Start download';
-    const label = downloadGo.querySelector('span');
-    if (label) label.textContent = text;
-    downloadGo.setAttribute('aria-label', text + ': ' + detail);
+  // The Payhip product a file belongs to. Trailers and every campaign share one.
+  const SHARED_PRODUCT = { campaign: 'trailers', mw4: 'trailers' };
+  function productOf(file) {
+    const has = list => list?.some(item => item.url === file.url);
+    let id = '';
+    if (typeof COD_PACKS !== 'undefined') {
+      const pack = COD_PACKS.find(item => has(item.files) || Object.values(item.editions || {}).some(edition => has(edition.files)));
+      if (pack) id = SHARED_PRODUCT[pack.group] || pack.group;
+    }
+    if (!id && typeof EPISODES !== 'undefined') {
+      const season = Object.keys(EPISODES).find(n => EPISODES[n].some(episode => has(episode.parts || [episode])));
+      if (season) id = 'six-s' + season;
+    }
+    const name = window.PAYHIP_PACKS?.[id];
+    return name ? { id, name } : null;
   }
   function closeDownload() {
-    pendingFile = null;
     if (downloadDialog?.open) downloadDialog.close();
   }
   // The full-screen credit reminder appears once per visit; the download panel
@@ -275,40 +265,20 @@
     try { if (sessionStorage.getItem('oceansCredited') === 't') return; } catch {}
     if (window.archiveCredit?.show(options)) try { sessionStorage.setItem('oceansCredited', 't'); } catch {}
   }
-  function startDownload() {
-    if (!safeFile(pendingFile)) return;
-    if (warnInAppBrowser(downloadOpener)) return;
-    const file = pendingFile;
+  // The panel's button is a link to Payhip; the click is counted per product.
+  function openPayhip() {
     const opener = downloadOpener;
-    // Whose pack and which game, under the picture on the credit screen.
-    const title = [$('hitT')?.textContent || file.name || 'Scene pack', $('hitS')?.textContent].filter(Boolean).join(' · ');
-    const poster = $('hitCover')?.getAttribute('src') || '';
-    pendingFile = null;
-    window.oceansCount?.(file.url, title);
-    const link = document.createElement('a');
-    link.href = file.url;
-    link.rel = 'noopener noreferrer';
-    if (file.direct === false) link.target = '_blank';
-    else link.download = '';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    // A pack in several files stays open on the next file still to take.
-    const parts = choices ? [...choices.querySelectorAll('button')] : [];
-    const started = parts.find(option => option.getAttribute('aria-pressed') === 'true');
-    if (started && !started.dataset.started) {
-      started.dataset.started = 'true';
-      started.querySelector('.transfer-part-info')?.append(create('small', 'Download started', 'transfer-part-started'));
-    }
-    const next = parts.find(option => !option.disabled && !option.hidden && !option.dataset.started);
-    if (parts.length > 1 && next && downloadDialog?.open) {
-      next.click();
-      next.focus({ preventScroll: true });
-    } else closeDownload();
-    creditOnce({ opener, title, poster, provider: new URL(file.url).hostname });
+    const title = [$('hitT').textContent, $('hitS').textContent].filter(Boolean).join(' · ');
+    const poster = $('hitCover').getAttribute('src') || '';
+    window.oceansCount?.(downloadGo.href, downloadGo.dataset.product);
+    closeDownload();
+    creditOnce({ opener, title, poster });
   }
-  function prepareDownload(files, label, opener) {
-    if (!downloadDialog || !choices || !downloadGo) return false;
+  function askFiles(files, label, opener) {
+    const file = files?.find(safeFile);
+    const product = file && productOf(file);
+    if (!product || !downloadDialog) { showActionError('This pack is unavailable. Choose another pack or try again later.'); return; }
+    if (warnInAppBrowser(opener)) return;
     if (!downloadDialog.open) downloadOpener = opener || document.activeElement;
     const details = downloadDetails(files, label, opener);
     $('hitT').textContent = details.title;
@@ -316,101 +286,22 @@
     const tags = details.tags.filter(Boolean);
     $('hitMeta').replaceChildren(...tags.map(tag => create('li', tag)));
     $('hitMeta').hidden = !tags.length;
-    $('hitNote').textContent = downloadNote(files);
-    $('hitNote').hidden = !$('hitNote').textContent;
+    $('hitProduct').textContent = product.name;
     $('hitCover').hidden = !details.poster;
     if (details.poster) $('hitCover').src = details.poster;
     else $('hitCover').removeAttribute('src');
-    labelAction(files.length === 1 ? files[0] : files.find(safeFile), details.title);
-    downloadGo.disabled = false;
-    if ($('downloadFilterWrap')) $('downloadFilterWrap').hidden = true;
-    if ($('downloadFilter')) $('downloadFilter').value = '';
-    if ($('downloadCount')) $('downloadCount').hidden = true;
-    if ($('downloadEmpty')) $('downloadEmpty').hidden = true;
-    if ($('downloadSelected')) $('downloadSelected').hidden = true;
-    choices.replaceChildren();
-    return true;
-  }
-  function askFile(file, label, opener) {
-    if (!safeFile(file)) { showActionError('This file is unavailable. Choose another pack or try again later.'); return; }
-    if (warnInAppBrowser(opener)) return;
-    if (!prepareDownload([file], label, opener)) {
-      pendingFile = file;
-      startDownload();
-      return;
-    }
-    pendingFile = file;
-    downloadGo.hidden = false;
+    downloadGo.dataset.product = product.name;
+    downloadGo.setAttribute('aria-label', `Get my free key: opens the Payhip store in a new tab. Look for ${product.name}`);
+    $('hitKey').href = 'unlock.html?pack=' + product.id;
     if (!downloadDialog.open) downloadDialog.showModal();
     downloadGo.focus({ preventScroll: true });
   }
-  function askFiles(files, label, opener) {
-    if (!Array.isArray(files) || !files.length) { showActionError('This pack is unavailable. Choose another pack or try again later.'); return; }
-    if (warnInAppBrowser(opener)) return;
-    if (files.length === 1) { askFile(files[0], label, opener); return; }
-    if (!files.some(safeFile)) { showActionError('These files are unavailable. Choose another pack or try again later.'); return; }
-    if (!prepareDownload(files, label, opener)) { showActionError('The file selector is unavailable. Reload this page and try again.'); return; }
-    const firstPart = files.findIndex(safeFile);
-    pendingFile = files[firstPart];
-    downloadGo.hidden = false;
-    files.forEach((file, index) => {
-      const name = file.name || `Part ${index + 1}`;
-      const button = create('button', '', 'transfer-part');
-      button.type = 'button';
-      button.disabled = !safeFile(file);
-      // Its name, length and size are the button's own text; aria-pressed says which is chosen.
-      button.setAttribute('aria-pressed', String(index === firstPart));
-      const info = create('span', '', 'transfer-part-info');
-      info.append(create('strong', name));
-      // Length and size tell the parts apart; the resolution is already a tag above.
-      const facts = [file.run, file.size].filter(Boolean).join(' · ') || resolutionLabel(file.resolution) || '';
-      if (facts) info.append(create('small', facts));
-      button.append(info, partChoiceIcon());
-      button.addEventListener('click', () => {
-        if (!downloadDialog.open) return;
-        pendingFile = file;
-        downloadGo.disabled = false;
-        if ($('downloadSelected')) {
-          $('downloadSelected').hidden = false;
-          $('downloadSelected').textContent = 'Selected: ' + name;
-        }
-        choices.querySelectorAll('button').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-        labelAction(file, `${$('hitT').textContent}, ${name}`);
-      });
-      choices.append(button);
-    });
-    const filter = $('downloadFilter');
-    if (filter && files.length > 6) {
-      $('downloadFilterWrap').hidden = false;
-      $('downloadCount').hidden = false;
-      $('downloadCount').textContent = `${files.length} files`;
-      filter.oninput = () => {
-        const query = filter.value.trim().toLocaleLowerCase();
-        let visible = 0;
-        choices.querySelectorAll('button').forEach((option, index) => {
-          option.hidden = !(files[index].name || `Part ${index + 1}`).toLocaleLowerCase().includes(query);
-          if (!option.hidden) visible++;
-          if (option.hidden && pendingFile === files[index]) {
-            pendingFile = null;
-            option.setAttribute('aria-pressed', 'false');
-            downloadGo.disabled = true;
-            $('downloadSelected').hidden = false;
-            $('downloadSelected').textContent = 'Choose a matching file to download.';
-          }
-        });
-        $('downloadCount').textContent = `${visible} of ${files.length} files`;
-        $('downloadEmpty').hidden = visible !== 0;
-      };
-    }
-    if (!downloadDialog.open) downloadDialog.showModal();
-    choices.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
-  }
+  const askFile = (file, label, opener) => askFiles([file], label, opener);
   window.archive = Object.assign(window.archive || {}, { closeDownload, askFile, previewSource, previewDataNotice, attachPreviewTracks });
   $('hitNo')?.addEventListener('click', closeDownload);
-  downloadGo?.addEventListener('click', startDownload);
+  downloadGo?.addEventListener('click', openPayhip);
   downloadDialog?.addEventListener('close', () => {
     if (downloadDialog.open) return;
-    pendingFile = null;
     restoreFocus(downloadOpener);
   });
   function closeFromBackdrop(event) {

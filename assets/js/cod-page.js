@@ -188,7 +188,6 @@
     `<div class="game-panel" id="t-panel-${game.id}" role="tabpanel" aria-labelledby="t-tab-${game.id}" data-game="${game.id}" hidden>${rows(game.packs.map(pack => block(pack, { name: pack.chapter.split(' — ')[1] || pack.chapter })), 'is-games')}</div>`).join('');
   parts.append(trailerPart);
   // One tab per game; only the chosen game's scenes show.
-  ['1', '2', '3'].forEach(n => { document.getElementById(`mw${n}Whole`).innerHTML = block(byId(`cuts${n}`), { name: byId(`cuts${n}`).chapter }); });
   const sheetEl = document.getElementById('sheet');
   // A tab per game above that game's panel; only the chosen one shows.
   function gameTabs(box, prefix, games, first, onPick) {

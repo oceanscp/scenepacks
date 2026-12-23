@@ -102,10 +102,6 @@
 @media(prefers-reduced-motion:no-preference){.mw4-detail{animation:mw4-open .45s var(--ease-out)}}
 @keyframes mw4-open{from{opacity:0;transform:translateY(-8px)}}
 
-.transfer-find{margin-top:20px}.transfer-find label{display:block;margin-bottom:8px;font-size:12px;color:var(--ink)}
-.transfer-find input{display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;caret-color:var(--mint)}
-.transfer-find input::placeholder{color:var(--muted);opacity:1}.transfer-count,.transfer-empty,.transfer-selected{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.6}.transfer-selected{color:var(--ink)}
-.transfer-parts{max-height:min(42svh,352px);overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--line-strong) transparent;scrollbar-width:thin}.transfer-part[hidden]{display:none}.transfer-part:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}.transfer-action:disabled{opacity:.5;cursor:not-allowed}
 .mw4-scene-select{display:block;max-width:100%;margin-top:12px;color:var(--muted);font-size:12px}.mw4-scene-select select{display:block;width:100%;max-width:560px;min-height:44px;margin-top:8px;padding:10px 36px 10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel-strong);color:var(--ink);font:inherit;font-size:14px;color-scheme:dark}
 
 @media(max-width:1100px){.mw4-missions{grid-template-columns:repeat(3,minmax(0,1fr))}.mw4-detail{grid-template-columns:1fr}.mw4-guide{grid-template-columns:repeat(2,minmax(0,1fr))}.mw4-guide-head{grid-column:1/-1;padding-bottom:6px}.mw4-guide-device{border-top:1px solid var(--line)}.mw4-guide-device[data-device=computer]{border-left:0}}
@@ -135,8 +131,7 @@
   .mw4-guide[data-yours=phone] .mw4-guide-device[data-device=phone]{order:1}
   .mw4-guide[data-yours=phone] .mw4-guide-device[data-device=computer]{order:2}
   .mw4-res-face{padding:12px}
-  .mw4-scene-select select,.transfer-find input{font-size:16px}
-  .transfer-parts{max-height:32svh}
+  .mw4-scene-select select{font-size:16px}
 }
 @media(max-width:350px){.mw4-detail-title{font-size:26px}.mw4-res-face{gap:6px;padding:11px 10px}.mw4-res-face b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.mw4-mission-cover img,.mw4-res-face,.mw4-download{transition:none}}

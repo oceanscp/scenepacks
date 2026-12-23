@@ -129,8 +129,38 @@ function silentWave() {
       return { actions, failures };
     });
     assert.equal(combinations.actions, 249); assert.deepEqual(combinations.failures, [], 'all 83 scenes retain their three exact download editions');
+
+    // Every download button names the product that holds its files and leads to the store.
+    const linksOf = () => page.evaluate(() => [...document.querySelectorAll('[data-download-pack], [data-download-episode]')].map(button => {
+      button.click();
+      const link = document.querySelector('#hitGo').href, name = document.querySelector('#hitProduct').textContent, key = document.querySelector('#hitKey').getAttribute('href');
+      const open = document.querySelector('#hit').open;
+      document.querySelector('#hitNo').click();
+      const pack = COD_PACKS.find(item => item.id === button.dataset.downloadPack);
+      return { open, link, name, key, product: pack ? pack.group : 'six-s' + button.dataset.season };
+    }));
+    const products = { price: 'John Price Scenepack', ghost: 'Ghost Scenepack', soap: 'Soap Scenepack', graves: 'Phillip Graves Scenepack', farah: 'Farah Karim Scenepack', gaz: 'Gaz Scenepack', valeria: 'Valeria Scenepack', archer: 'The Archer Scenepack', gameplay: 'MW4 Gameplay', trailers: 'COD Trailers & Campaign Cutscenes', 'six-s1': 'Six Season 1 Scenepack', 'six-s2': 'Six Season 2 Scenepack' };
+    await goto();
+    const links = await linksOf();
+    await page.goto(server.baseUrl + '/six.html');
+    links.push(...await linksOf());
+    assert.deepEqual([...new Set(links.map(item => item.product))].sort(), Object.keys(products).sort(), 'every product has a button');
+    for (const item of links) {
+      assert(item.open, item.product + ' opens the panel');
+      assert.equal(item.link, 'https://payhip.com/oceanxae');
+      assert.equal(item.name, products[item.product]);
+      assert.equal(item.key, 'unlock.html?pack=' + item.product);
+    }
+    await goto('?game=mw4#cutscenes');
+    for (const game of ['mw1', 'mw2', 'mw3', 'mw4']) {
+      await openScene(game);
+      await page.locator(`#${game}Detail input[value="1080p"]`).check();
+      await page.locator(`#${game}Detail .mw4-download`).click();
+      assert.equal(await page.locator('#hitProduct').textContent(), products.trailers, game + ' scenes are in the trailers product');
+      await page.locator('#hitNo').click();
+    }
     assert.deepEqual(errors, [], 'no runtime errors');
-    console.log('PASS: campaign URL/history, preview lifecycle, nested Escape, modal focus, quality keyboard controls, legacy links and 249 downloads');
+    console.log('PASS: campaign URL/history, preview lifecycle, nested Escape, modal focus, quality keyboard controls, legacy links, 249 downloads and Payhip links');
   } finally {
     await browser?.close(); await server.close();
   }

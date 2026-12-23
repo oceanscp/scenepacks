@@ -22,21 +22,22 @@
 <link rel="preload" href="assets/images/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css?v=20261126.1">
 <link rel="stylesheet" href="assets/css/motion.css?v=20261126.1">
-<link rel="stylesheet" href="assets/css/mw4.css?v=20261126.1">
-<link rel="stylesheet" href="assets/css/download.css?v=20261126.1">
+<link rel="stylesheet" href="assets/css/mw4.css?v=20261223.1">
+<link rel="stylesheet" href="assets/css/download.css?v=20261223.1">
 <link rel="stylesheet" href="assets/css/credit.css?v=20261126.1">
 <link rel="stylesheet" href="assets/css/clean.css?v=20261214.1">
 <script src="assets/js/arrival.js?v=20261126.1"></script>
 <script src="assets/js/count.js?v=20261126.1" defer></script>
 <script src="assets/js/ui.js?v=20261126.1" defer></script>
-<script src="assets/data/archive-data.js?v=20261214.1" defer></script>
+<script src="assets/data/archive-data.js?v=20261223.1" defer></script>
 <script src="assets/data/mw4-data.js?v=20261214.1" defer></script>
 <script src="assets/data/cuts-data.js?v=20261126.1" defer></script>
-<script src="assets/js/mw4-missions.js?v=20261214.1" defer></script>
+<script src="assets/js/mw4-missions.js?v=20261223.1" defer></script>
 <script src="assets/js/shelf.js?v=20261126.1" defer></script>
-<script src="assets/js/cod-page.js?v=20261214.1" defer></script>
+<script src="assets/js/cod-page.js?v=20261223.1" defer></script>
+<script src="assets/data/payhip-packs.js?v=20261223.1" defer></script>
 <script src="assets/js/credit.js?v=20261126.1" defer></script>
-<script src="assets/js/site.js?v=20261214.1" defer></script>
+<script src="assets/js/site.js?v=20261223.1" defer></script>
 <script src="assets/js/motion.js?v=20261126.1" defer></script>
 </head>
 <body data-world="cod" data-theme="night" data-motion="on">
@@ -48,7 +49,7 @@
 <main id="main" class="tiles-page">
   <h1 class="tiles-title">Call of Duty</h1>
   <ul class="tiles" id="cast" aria-label="Characters, cutscenes and trailers"></ul>
-  <noscript><p class="no-script">This page needs JavaScript to show the packs. <a href="https://github.com/oceanscp/scenepacks/releases">Browse all downloads on GitHub</a>.</p></noscript>
+  <noscript><p class="no-script">This page needs JavaScript to show the packs.</p></noscript>
 </main>
 <footer class="site-footer">
   <p>Scene packs for your edits. Please credit <a href="https://www.tiktok.com/@oceanxaep" target="_blank" rel="noopener noreferrer">@oceanxaep</a> on TikTok.</p>
@@ -63,18 +64,12 @@
         <div class="game-switch" id="gameSwitch" role="tablist" aria-label="Choose a game"></div>
         <div class="game-panel" id="panel-mw1" role="tabpanel" aria-labelledby="tab-mw1" data-game="mw1" hidden>
           <div class="sheet-mw4"><ol class="mw4-missions" id="mw1Missions" aria-label="Modern Warfare campaign cutscenes" hidden></ol></div>
-          <p class="label">The whole campaign in one file</p>
-          <ul class="rows is-games" id="mw1Whole"></ul>
         </div>
         <div class="game-panel" id="panel-mw2" role="tabpanel" aria-labelledby="tab-mw2" data-game="mw2" hidden>
           <div class="sheet-mw4"><ol class="mw4-missions" id="mw2Missions" aria-label="Modern Warfare II campaign cutscenes" hidden></ol></div>
-          <p class="label">The whole campaign in one file</p>
-          <ul class="rows is-games" id="mw2Whole"></ul>
         </div>
         <div class="game-panel" id="panel-mw3" role="tabpanel" aria-labelledby="tab-mw3" data-game="mw3" hidden>
           <div class="sheet-mw4"><ol class="mw4-missions" id="mw3Missions" aria-label="Modern Warfare III campaign cutscenes" hidden></ol></div>
-          <p class="label">The whole campaign in one file</p>
-          <ul class="rows is-games" id="mw3Whole"></ul>
         </div>
         <div class="game-panel" id="panel-mw4" role="tabpanel" aria-labelledby="tab-mw4" data-game="mw4" hidden>
         <div class="sheet-mw4">
@@ -101,7 +96,7 @@
       <p class="mw4-guide-picks"><span><b>2K</b> balanced</span><span><b>1080p</b> lightest</span></p>
     </div>
   </aside>
-  <p id="mw4Fallback" class="mw4-fallback">Loading the campaign scenes. <a href="https://github.com/oceanscp/scenepacks/releases/tag/mw4-scenepack-versions">Browse all downloads on GitHub</a>.</p>
+  <p id="mw4Fallback" class="mw4-fallback">Loading the campaign scenes. If they don’t appear, reload the page.</p>
   <ol class="mw4-missions" id="mw4Missions" aria-label="Modern Warfare 4 campaign missions" hidden></ol>
 </section>
         </div>
@@ -118,13 +113,17 @@
   <div class="transfer-body">
   <div class="transfer-heading"><p class="transfer-kicker" id="hitS"></p><h2 id="hitT">Scene pack</h2></div>
   <ul class="transfer-tags" id="hitMeta" hidden></ul>
-  <p class="transfer-note" id="hitNote"></p>
-  <div class="transfer-find" id="downloadFilterWrap" hidden><label for="downloadFilter">Find a file</label><input type="search" id="downloadFilter" placeholder="Search name or number" autocomplete="off"></div><p class="transfer-count" id="downloadCount" role="status" hidden></p><p class="transfer-empty" id="downloadEmpty" hidden>No files match your search. Try a different name or number.</p><div class="transfer-parts" id="downloadChoices" role="group" aria-label="File parts"></div>
-  <p class="transfer-selected" id="downloadSelected" hidden></p>
-  <button class="transfer-action" id="hitGo" type="button"><span>Start download</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="transfer-free" id="hitNote"><span class="transfer-free-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16 7l3 3M13 10l2 2"/></svg></span><p><strong>It’s free.</strong> Just get your key on Payhip.</p></div>
+  <ol class="transfer-steps">
+    <li>Find <strong id="hitProduct"></strong> in my store and order it for €0</li>
+    <li>Copy the key from your order</li>
+    <li>Unlock the pack here and download</li>
+  </ol>
+  <a class="transfer-action" id="hitGo" href="https://payhip.com/oceanxae" target="_blank" rel="noopener"><span>Get my free key</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="transfer-key" id="hitKey" href="unlock.html">I already have a key</a>
   <p class="transfer-credit">Please credit <a href="https://www.tiktok.com/@oceanxaep" target="_blank" rel="noopener noreferrer">@oceanxaep</a> on TikTok</p>
   </div>
 </dialog>
-<dialog class="preview-dialog cod-preview" id="codPreview" aria-labelledby="codPreviewTitle"><div class="cp-grid"><div class="cp-stage"><div class="preview-screen"><video id="codVideo" controls playsinline preload="none" aria-describedby="codPreviewDataNote" aria-label="Call of Duty scene preview"></video><span class="preview-state" id="codPreviewState" role="status"></span><div class="preview-error" id="codPreviewError" hidden><strong>Preview unavailable</strong><p>You can still download the original file.</p><button type="button" id="codPreviewRetry">Try again</button></div></div><div class="cp-under"><p class="preview-data-note" id="codPreviewDataNote"></p><p class="preview-meta" id="codPreviewMeta"></p></div></div><aside class="cp-side"><div class="cp-head"><span class="preview-label" id="codPreviewLabel">Scene preview</span><button class="preview-close" id="codPreviewClose" type="button" aria-label="Close preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="preview-heading"><h2 id="codPreviewTitle">Scene pack</h2><p class="cp-game" id="codPreviewGame"></p></div><dl class="cp-specs"><div><dt>Length</dt><dd id="codSpecRun"></dd></div><div><dt>Size</dt><dd id="codSpecSize"></dd></div><div><dt>Quality</dt><dd id="codSpecQuality"></dd></div></dl><div class="preview-seasons cp-quality" id="codPreviewQuality" role="group" aria-label="Quality to download" hidden></div><div class="preview-parts cp-parts" id="codPreviewParts" role="group" aria-label="Pack parts"></div><div class="cp-foot"><button class="preview-download" id="codPreviewDownload" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="codPreviewDownloadLabel">Download this file</span></button></div></aside></div></dialog><noscript><p class="no-script">Enable JavaScript to preview and download the scene packs.</p></noscript>
+<dialog class="preview-dialog cod-preview" id="codPreview" aria-labelledby="codPreviewTitle"><div class="cp-grid"><div class="cp-stage"><div class="preview-screen"><video id="codVideo" controls controlslist="nodownload" playsinline preload="none" aria-describedby="codPreviewDataNote" aria-label="Call of Duty scene preview"></video><span class="preview-state" id="codPreviewState" role="status"></span><div class="preview-error" id="codPreviewError" hidden><strong>Preview unavailable</strong><p>You can still download the original file.</p><button type="button" id="codPreviewRetry">Try again</button></div></div><div class="cp-under"><p class="preview-data-note" id="codPreviewDataNote"></p><p class="preview-meta" id="codPreviewMeta"></p></div></div><aside class="cp-side"><div class="cp-head"><span class="preview-label" id="codPreviewLabel">Scene preview</span><button class="preview-close" id="codPreviewClose" type="button" aria-label="Close preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="preview-heading"><h2 id="codPreviewTitle">Scene pack</h2><p class="cp-game" id="codPreviewGame"></p></div><dl class="cp-specs"><div><dt>Length</dt><dd id="codSpecRun"></dd></div><div><dt>Size</dt><dd id="codSpecSize"></dd></div><div><dt>Quality</dt><dd id="codSpecQuality"></dd></div></dl><div class="preview-seasons cp-quality" id="codPreviewQuality" role="group" aria-label="Quality to download" hidden></div><div class="preview-parts cp-parts" id="codPreviewParts" role="group" aria-label="Pack parts"></div><div class="cp-foot"><button class="preview-download" id="codPreviewDownload" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="codPreviewDownloadLabel">Download this file</span></button></div></aside></div></dialog><noscript><p class="no-script">Enable JavaScript to preview and download the scene packs.</p></noscript>
 </body>
 </html>

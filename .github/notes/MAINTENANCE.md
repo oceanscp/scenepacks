@@ -21,7 +21,7 @@ Check a small phone viewport and a desktop viewport. For a change to scene navig
 2. Update `assets/data/archive-data.js` for character packs, gameplay, trailers or SIX episodes. Update `assets/data/mw4-data.js` or `assets/data/cuts-data.js` for individual campaign scenes.
 3. Supply an existing poster under `assets/images/`, the actual duration and file size, resolution and frame rate. Compute decimal GB from release bytes divided by 1,000,000,000 and MB from bytes divided by 1,000,000. Round after summing multipart files. Put alternative versions under `editions`. Use `direct: false` for provider pages such as Drive.
 4. Keep scene identity and order aligned across all campaign editions. Confirm that each preview points to the intended scene and that changing quality selects the intended file.
-5. Update `quality.html` when supported formats or size limits change. Complete campaign files on Drive exceed 2 GB; do not claim that every file on the site is below that limit.
+5. Update `quality.html` when supported formats or size limits change. For a new character, add its product to `assets/data/payhip-packs.js`.
 6. Run the checks and verify the edited pack in the local browser.
 
 MW4 campaign previews use the 1080p edition on explicit play. Choosing a download resolution should not start a larger preview. Preserve original framing, frame rate and audio metadata when updating these entries; document intentional silent clips accurately.

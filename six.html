@@ -22,16 +22,17 @@
 <link rel="preload" href="assets/images/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css?v=20261126.1">
 <link rel="stylesheet" href="assets/css/motion.css?v=20261126.1">
-<link rel="stylesheet" href="assets/css/download.css?v=20261126.1">
+<link rel="stylesheet" href="assets/css/download.css?v=20261223.1">
 <link rel="stylesheet" href="assets/css/credit.css?v=20261126.1">
 <link rel="stylesheet" href="assets/css/clean.css?v=20261214.1">
 <script src="assets/js/arrival.js?v=20261126.1"></script>
 <script src="assets/js/count.js?v=20261126.1" defer></script>
 <script src="assets/js/ui.js?v=20261126.1" defer></script>
-<script src="assets/data/archive-data.js?v=20261214.1" defer></script>
+<script src="assets/data/archive-data.js?v=20261223.1" defer></script>
 <script src="assets/js/six-page.js?v=20261126.1" defer></script>
+<script src="assets/data/payhip-packs.js?v=20261223.1" defer></script>
 <script src="assets/js/credit.js?v=20261126.1" defer></script>
-<script src="assets/js/site.js?v=20261214.1" defer></script>
+<script src="assets/js/site.js?v=20261223.1" defer></script>
 <script src="assets/js/motion.js?v=20261126.1" defer></script>
 <script src="assets/js/player.js?v=20261214.1" defer></script>
 </head>
@@ -44,7 +45,7 @@
 <main id="main" class="episodes-page">
   <header class="sx-head"><img src="assets/images/joe.webp" alt="" width="96" height="96"><div><p class="sx-kicker">Joe Graves · Scene packs</p><h1 class="sx-title">SIX</h1></div></header>
   <div id="seasons"></div>
-  <noscript><p class="no-script">This page needs JavaScript to show the episodes. <a href="https://github.com/oceanscp/scenepacks/releases">Browse all downloads on GitHub</a>.</p></noscript>
+  <noscript><p class="no-script">This page needs JavaScript to show the episodes.</p></noscript>
 </main>
 <footer class="site-footer">
   <p>Scene packs for your edits. Please credit <a href="https://www.tiktok.com/@oceanxaep" target="_blank" rel="noopener noreferrer">@oceanxaep</a> on TikTok.</p>
@@ -56,9 +57,14 @@
   <div class="transfer-body">
   <div class="transfer-heading"><p class="transfer-kicker" id="hitS"></p><h2 id="hitT">Scene pack</h2></div>
   <ul class="transfer-tags" id="hitMeta" hidden></ul>
-  <p class="transfer-note" id="hitNote"></p>
-  <div class="transfer-parts" id="downloadChoices" role="group" aria-label="File parts"></div>
-  <button class="transfer-action" id="hitGo" type="button"><span>Start download</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="transfer-free" id="hitNote"><span class="transfer-free-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9.1-9.1M16 7l3 3M13 10l2 2"/></svg></span><p><strong>It’s free.</strong> Just get your key on Payhip.</p></div>
+  <ol class="transfer-steps">
+    <li>Find <strong id="hitProduct"></strong> in my store and order it for €0</li>
+    <li>Copy the key from your order</li>
+    <li>Unlock the pack here and download</li>
+  </ol>
+  <a class="transfer-action" id="hitGo" href="https://payhip.com/oceanxae" target="_blank" rel="noopener"><span>Get my free key</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="transfer-key" id="hitKey" href="unlock.html">I already have a key</a>
   <p class="transfer-credit">Please credit <a href="https://www.tiktok.com/@oceanxaep" target="_blank" rel="noopener noreferrer">@oceanxaep</a> on TikTok</p>
   </div>
 </dialog>
@@ -66,7 +72,7 @@
   <div class="cp-grid">
     <div class="cp-stage">
       <div class="preview-screen">
-        <video id="previewVideo" controls playsinline preload="none" aria-describedby="previewDataNote" aria-label="Joe Graves scene pack preview"></video>
+        <video id="previewVideo" controls controlslist="nodownload" playsinline preload="none" aria-describedby="previewDataNote" aria-label="Joe Graves scene pack preview"></video>
         <span class="preview-state" id="previewState" role="status">Loading preview…</span>
         <div class="preview-error" id="previewError" role="alert" hidden>
           <strong>Preview unavailable</strong>
