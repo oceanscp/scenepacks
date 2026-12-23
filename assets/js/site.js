@@ -15,26 +15,19 @@
     }
   };
 
-  // Scene links retain the original SIX player and its timestamp format.
+  // Shared SIX scene links keep their old format. They open that scene's key panel.
   if (world !== 'six' && /^#preview=s[12]-e\d{2}-p[12](?:&|$)/.test(location.hash)) {
     location.replace('six.html' + location.hash);
     return;
   }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const previewDialogs = [...document.querySelectorAll('#preview, #codPreview')];
   function syncMotion() {
     const enabled = !reducedMotion.matches;
-    const previewOpen = previewDialogs.some(dialog => dialog.open);
     document.body.dataset.motion = enabled ? 'on' : 'off';
-    document.body.classList.toggle('preview-open', previewOpen);
-    window.dispatchEvent(new CustomEvent('oceans:motion', { detail: { enabled: enabled && !previewOpen } }));
+    window.dispatchEvent(new CustomEvent('oceans:motion', { detail: { enabled } }));
   }
   reducedMotion.addEventListener('change', syncMotion);
-  previewDialogs.forEach(dialog => {
-    new MutationObserver(syncMotion).observe(dialog, { attributes: true, attributeFilter: ['open'] });
-    dialog.addEventListener('close', syncMotion);
-  });
   syncMotion();
 
   const downloadDialog = $('hit');
@@ -105,10 +98,7 @@
       document.body.append(browserNotice);
     }
     if (!browserNotice.open) browserNoticeOpener = opener || document.activeElement;
-    // Open the collection, rather than immediately reopening a shared preview.
-    const url = new URL(location.href);
-    if (url.hash.startsWith('#preview=')) url.hash = '';
-    $('browserNoticeUrl').value = url.href;
+    $('browserNoticeUrl').value = location.href;
     $('browserNoticeStatus').textContent = '';
     if (!browserNotice.open) browserNotice.showModal();
     $('browserNoticeCopy').focus({ preventScroll: true });
@@ -135,59 +125,6 @@
       const url = new URL(file.url);
       return url.protocol === 'https:' && ['github.com', 'release-assets.githubusercontent.com', 'drive.google.com', 'mega.nz'].includes(url.hostname);
     } catch { return false; }
-  }
-  // Optional previewUrl files can be hosted locally or on the same trusted
-  // providers as downloads. An invalid optional URL falls back to the original.
-  function previewSource(file) {
-    if (!file) return null;
-    if (typeof file.previewUrl === 'string') {
-      try {
-        const url = new URL(file.previewUrl, location.href);
-        if ((url.origin === location.origin && /^https?:$/.test(url.protocol)) || (url.protocol === 'https:' && ['github.com', 'release-assets.githubusercontent.com'].includes(url.hostname))) return url.href;
-      } catch { /* Use the original file below. */ }
-    }
-    return safeFile(file) ? file.url : null;
-  }
-  function previewDataNotice(file, fallbackSize, streamQuality) {
-    const source = previewSource(file);
-    const separate = source && source !== file.url;
-    const size = separate ? file.previewSize : file.size || fallbackSize;
-    const description = streamQuality ? `Preview streams the ${streamQuality} file` : 'Preview streams the original download file';
-    return (separate ? 'Preview file' : description) +
-      (size ? ': ' + size + '.' : '.') + ' Playing uses data; seeking may load additional data.';
-  }
-  function attachPreviewTracks(video, file) {
-    if (!Array.isArray(file?.captions)) return;
-    file.captions.forEach(caption => {
-      if (!caption || typeof caption.src !== 'string' || !/^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/i.test(caption.srclang || '')) return;
-      try {
-        const url = new URL(caption.src, location.href);
-        // Same-origin VTT avoids external tracking and cross-origin track failures.
-        if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
-        const track = create('track');
-        track.kind = 'captions';
-        track.src = url.href;
-        track.srclang = caption.srclang;
-        track.label = caption.label || caption.srclang;
-        track.default = caption.default === true;
-        video.append(track);
-      } catch { /* Ignore malformed optional captions. */ }
-    });
-  }
-  function partChoiceIcon() {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 20 20');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '1.5');
-    svg.setAttribute('aria-hidden', 'true');
-    const circle = document.createElementNS(svg.namespaceURI, 'circle');
-    circle.setAttribute('cx', '10'); circle.setAttribute('cy', '10'); circle.setAttribute('r', '7.5');
-    const check = document.createElementNS(svg.namespaceURI, 'path');
-    check.setAttribute('d', 'm6.5 10 2.3 2.3 4.8-4.8');
-    check.setAttribute('stroke-linecap', 'round'); check.setAttribute('stroke-linejoin', 'round');
-    svg.append(circle, check);
-    return svg;
   }
   // What the download panel says: the pack's name, where it comes from above
   // it, and a few tags (resolution, part).
@@ -297,7 +234,7 @@
     downloadGo.focus({ preventScroll: true });
   }
   const askFile = (file, label, opener) => askFiles([file], label, opener);
-  window.archive = Object.assign(window.archive || {}, { closeDownload, askFile, previewSource, previewDataNotice, attachPreviewTracks });
+  window.archive = Object.assign(window.archive || {}, { closeDownload, askFile });
   $('hitNo')?.addEventListener('click', closeDownload);
   downloadGo?.addEventListener('click', openPayhip);
   downloadDialog?.addEventListener('close', () => {
@@ -311,245 +248,35 @@
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   }
   downloadDialog?.addEventListener('click', closeFromBackdrop);
-  document.querySelectorAll('[data-download-pack]').forEach(button => button.addEventListener('click', event => {
+  // Videos play on the unlock page, so Watch and Download both lead to the key.
+  document.querySelectorAll('[data-download-pack], [data-watch-pack]').forEach(button => button.addEventListener('click', event => {
     event.preventDefault();
-    const pack = typeof COD_PACKS !== 'undefined' && COD_PACKS.find(item => item.id === button.dataset.downloadPack);
+    const pack = typeof COD_PACKS !== 'undefined' && COD_PACKS.find(item => item.id === (button.dataset.downloadPack || button.dataset.watchPack));
     if (!pack) { showActionError('This pack is unavailable. Reload this page and try again.'); return; }
     askFiles(pack.files, pack.title + ' / ' + pack.chapter, button);
   }));
-  document.querySelectorAll('[data-download-episode]').forEach(button => button.addEventListener('click', event => {
+  function askEpisode(season, number, part, opener) {
+    const episode = typeof EPISODES !== 'undefined' && EPISODES[season]?.find(item => item.ep === number);
+    const files = episode && (episode.parts || [episode]).filter(file => !part || (file.part || 1) === part);
+    if (!files?.length) { showActionError('This scene pack is unavailable. Reload this page and try again.'); return; }
+    askFiles(files, `Joe Graves scenes / SIX / Season ${String(season).padStart(2, '0')} / Episode ${String(number).padStart(2, '0')} / ${episode.title}`, opener);
+  }
+  document.querySelectorAll('[data-download-episode], [data-watch-episode]').forEach(button => button.addEventListener('click', event => {
     event.preventDefault();
-    const season = Number(button.dataset.season);
-    const episode = typeof EPISODES !== 'undefined' && EPISODES[season]?.find(item => item.ep === Number(button.dataset.downloadEpisode));
-    if (!episode) { showActionError('This scene pack is unavailable. Reload this page and try again.'); return; }
-    askFiles(episode.parts || [episode], `Joe Graves scenes / SIX / Season ${String(season).padStart(2, '0')} / Episode ${String(episode.ep).padStart(2, '0')} / ${episode.title}`, button);
+    askEpisode(Number(button.dataset.season), Number(button.dataset.downloadEpisode || button.dataset.watchEpisode), 0, button);
   }));
-  document.querySelectorAll('[data-preview]').forEach(button => button.addEventListener('click', () => {
-    if (typeof window.archive.openPreview !== 'function') {
-      showActionError('The preview player could not load. Reload this page, or download the original file.');
-      return;
-    }
-    window.archive.openPreview(Number(button.dataset.season), Number(button.dataset.episode), 1, button);
-  }));
-
-  const dialog = $('codPreview');
-  const video = $('codVideo');
-  if (world !== 'cod' || !dialog || !video) return;
-  let pack = null;
-  let stream = null;
-  let previewRow = null;
-  let part = 0;
-  let previewOpener = null;
-  let loadId = 0;
-  let loadTimer = null;
-  const PREVIEW_QUALITIES = ['4K', '2K', '1080p'];
-  const qualityOf = value => {
-    const width = parseInt(value, 10) || 0;
-    return width >= 3800 ? '4K' : width >= 2500 ? '2K' : width ? '1080p' : '';
-  };
-  // The versions of the opened pack, as its row lists them: { '4K': id, … }.
-  function rowVersions() {
-    try { return JSON.parse(previewRow?.dataset.versions || '{}'); } catch { return {}; }
+  function openSceneLink() {
+    const link = /^s([12])-e(\d{2})-p([12])$/.exec(new URLSearchParams(location.hash.slice(1)).get('preview') || '');
+    if (world !== 'six' || !link) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const [season, number, part] = link.slice(1).map(Number);
+    askEpisode(season, number, part, document.querySelector(`[data-watch-episode="${number}"][data-season="${season}"]`));
   }
-  const packOf = id => typeof COD_PACKS !== 'undefined' && COD_PACKS.find(item => item.id === id) || null;
-  // The preview plays the lightest version with the same files, whatever
-  // quality is chosen for the download: it starts sooner and uses less data.
-  function lightest(selected) {
-    const ids = rowVersions();
-    for (const quality of [...PREVIEW_QUALITIES].reverse()) {
-      const candidate = packOf(ids[quality]);
-      if (candidate && candidate.files.length === selected.files.length && candidate.files.every(file => file.direct !== false && safeFile(file))) return candidate;
-    }
-    return selected;
-  }
-  function codStatus(message) {
-    $('codPreviewState').textContent = message;
-    $('codPreviewState').hidden = !message;
-  }
-  function codFailed(id) {
-    if (id !== loadId || !dialog.open) return;
-    clearTimeout(loadTimer);
-    codStatus('');
-    $('codPreviewError').hidden = false;
-  }
-  $('codPreviewError').setAttribute('role', 'alert');
-  // Everything the side panel says about the chosen version and part.
-  function describe() {
-    const selectedFile = pack.files[part];
-    // Whose pack, large, with its game above it: "Modern Warfare II" / "John Price".
-    const [trailerNo, trailerName] = pack.chapter.split(' — ');
-    const heading = pack.namedFiles ? [pack.title, selectedFile.name]
-      : pack.group === 'trailers' ? [`${pack.title} · ${trailerNo}`, trailerName || trailerNo]
-      : [pack.chapter, pack.title];
-    // The name, with its game beside it: "Gaz  Modern Warfare".
-    // Gameplay packs show only the video's own name.
-    // Side panel: the name large, its game under it, then length, size and quality.
-    $('codPreviewTitle').textContent = pack.group === 'gameplay' ? pack.chapter : heading[1];
-    $('codPreviewGame').textContent = 'Call of Duty' + (pack.group === 'gameplay' ? ' · ' + pack.title : ' · ' + heading[0]);
-    $('codPreviewLabel').textContent = pack.group === 'trailers' ? 'Trailer preview' : 'Scene preview';
-    const run = selectedFile.run || pack.meta.split(' · ')[0];
-    const size = selectedFile.size || pack.meta.split(' · ')[1] || '';
-    const quality = qualityOf(selectedFile.resolution || pack.resolution);
-    $('codSpecRun').textContent = run;
-    $('codSpecSize').textContent = size;
-    $('codSpecQuality').textContent = quality || '—';
-    $('codPreviewMeta').textContent = (pack.files.length > 1 && !pack.namedFiles ? `Part ${part + 1} · ` : '') + run;
-    // The button names what it saves: "Download 4K · 1.94 GB".
-    const what = pack.files.length > 1 ? (pack.namedFiles ? 'Download this scene' : `Download part ${part + 1}`) : 'Download' + (quality ? ' ' + quality : ' this file');
-    $('codPreviewDownloadLabel').textContent = what + (size ? ' · ' + size : '');
-    const streamPack = stream?.files[part] ? stream : pack;
-    const streamFile = streamPack.files[part];
-    $('codPreviewDataNote').textContent = previewDataNotice(streamFile,
-      streamPack.files.length === 1 ? streamPack.meta.split(' · ')[1] : '',
-      qualityOf(streamFile.resolution || streamPack.resolution));
-    video.setAttribute('aria-label', `${pack.title}, ${pack.chapter}${pack.files.length > 1 ? ', part ' + (part + 1) : ''}${pack.group === 'trailers' ? '' : ' scene pack'}`);
-    // The quality to download, changed here as on the pack's own row.
-    const group = $('codPreviewQuality');
-    if (!group) return;
-    const ids = rowVersions();
-    const offered = PREVIEW_QUALITIES.filter(quality => packOf(ids[quality]));
-    const hadFocus = group.contains(document.activeElement);
-    group.hidden = offered.length < 2;
-    group.replaceChildren(...(group.hidden ? [] : offered.map(quality => {
-      const button = create('button', quality);
-      button.type = 'button';
-      button.setAttribute('aria-pressed', String(ids[quality] === pack.id));
-      button.addEventListener('click', () => {
-        const chosen = packOf(ids[quality]);
-        if (!chosen || chosen === pack) return;
-        // The row keeps the same choice, so its Download agrees with this one.
-        previewRow?.querySelector(`.seg [data-q="${quality}"]`)?.click();
-        pack = chosen;
-        if (part >= pack.files.length) { loadPart(0); return; }
-        describe();
-        renderParts();
-      });
-      return button;
-    })));
-    if (hadFocus) group.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
-  }
-  function renderParts() {
-    const restorePartFocus = $('codPreviewParts').contains(document.activeElement);
-    $('codPreviewParts').hidden = pack.files.length === 1;
-    $('codPreviewParts').replaceChildren();
-    if (pack.namedFiles) {
-      const label = create('label', 'Choose a scene', 'mw4-scene-select');
-      const select = create('select');
-      pack.files.forEach((file, fileIndex) => {
-        const option = create('option', file.name);
-        option.value = String(fileIndex);
-        option.selected = fileIndex === part;
-        select.append(option);
-      });
-      select.addEventListener('change', () => loadPart(Number(select.value)));
-      label.append(select);
-      $('codPreviewParts').append(label);
-    } else pack.files.forEach((file, fileIndex) => {
-      // One card per part: a still, its name, length and size; the open one says Playing.
-      const button = create('button', '', 'cp-part');
-      button.type = 'button';
-      button.setAttribute('aria-pressed', String(fileIndex === part));
-      const still = create('img');
-      still.src = file.thumb || pack.poster; still.alt = ''; still.loading = 'lazy';
-      const text = create('span');
-      text.append(create('strong', 'Part ' + (fileIndex + 1)), create('small', [file.run, file.size].filter(Boolean).join(' · ')));
-      button.append(still, text);
-      if (fileIndex === part) button.append(create('span', 'Playing', 'cp-now'));
-      button.addEventListener('click', () => loadPart(fileIndex));
-      $('codPreviewParts').append(button);
-    });
-    if (restorePartFocus) $('codPreviewParts').querySelector('select, [aria-pressed="true"]')?.focus({ preventScroll: true });
-  }
-  function loadPart(index) {
-    if (!pack?.files[index]) return;
-    part = index;
-    const id = ++loadId;
-    clearTimeout(loadTimer);
-    video.pause();
-    video.removeAttribute('src');
-    video.replaceChildren();
-    video.preload = 'metadata';
-    $('codPreviewError').hidden = true;
-    const selectedFile = pack.files[index];
-    const streamFile = stream?.files[index] || selectedFile;
-    describe();
-    renderParts();
-    video.poster = selectedFile.thumb || pack.poster;
-    window.archiveMotion?.sceneChange(dialog);
-    const sourceUrl = previewSource(streamFile);
-    if (!sourceUrl || streamFile.direct === false && sourceUrl === streamFile.url) { codFailed(id); return; }
-    codStatus('Loading preview…');
-    const source = create('source');
-    source.src = sourceUrl;
-    source.type = 'video/mp4';
-    source.addEventListener('error', () => codFailed(id));
-    video.append(source);
-    attachPreviewTracks(video, streamFile);
-    video.load();
-    loadTimer = setTimeout(() => {
-      if (id === loadId && dialog.open && video.readyState < 3 && $('codPreviewError').hidden) codStatus('Still loading. Large preview files may take longer.');
-    }, 15000);
-    const play = video.play();
-    if (play) play.catch(error => {
-      if (id !== loadId || !dialog.open) return;
-      if (error.name === 'NotAllowedError') {
-        clearTimeout(loadTimer);
-        codStatus('Press play to start.');
-      } else if (error.name !== 'AbortError') codFailed(id);
-    });
-  }
-  document.querySelectorAll('[data-cod-preview]').forEach(button => button.addEventListener('click', () => {
-    const selected = packOf(button.dataset.codPreview);
-    if (!selected) { showActionError('This preview is unavailable. Reload this page, or download the original file.'); return; }
-    closeDownload();
-    pack = selected;
-    previewOpener = button;
-    previewRow = button.closest('[data-versions]');
-    stream = lightest(selected);
-    if (!dialog.open) dialog.showModal();
-    syncMotion();
-    loadPart(0);
-  }));
+  addEventListener('hashchange', openSceneLink);
+  openSceneLink();
   addEventListener('oceans:viewchange', () => {
-    if (dialog.open) {
-      video.pause();
-      dialog.close();
-    }
     if (downloadDialog?.open) closeDownload();
     if (browserNotice?.open) browserNotice.close();
     window.archiveCredit?.close();
   });
-  $('codPreviewClose').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', closeFromBackdrop);
-  dialog.addEventListener('close', () => {
-    if (dialog.open) return;
-    ++loadId;
-    clearTimeout(loadTimer);
-    video.pause();
-    video.removeAttribute('src');
-    video.replaceChildren();
-    video.preload = 'none';
-    video.load();
-    codStatus('');
-    restoreFocus(previewOpener);
-  });
-  $('codPreviewRetry').addEventListener('click', () => loadPart(part));
-  $('codPreviewDownload').addEventListener('click', () => {
-    if (!pack) return;
-    const file = pack.files[part];
-    const label = pack.chapter + (pack.namedFiles ? ' / ' + file.name : pack.files.length > 1 ? ` / Part ${part + 1}` : '');
-    const opener = previewOpener;
-    dialog.close();
-    askFile(file, label, opener);
-  });
-  ['playing', 'canplay'].forEach(name => video.addEventListener(name, () => {
-    if (!dialog.open) return;
-    clearTimeout(loadTimer);
-    codStatus('');
-  }));
-  video.addEventListener('waiting', () => {
-    if (dialog.open && $('codPreviewError').hidden) codStatus('Buffering…');
-  });
-  video.addEventListener('error', () => codFailed(loadId));
-  document.addEventListener('visibilitychange', () => { if (document.hidden && dialog.open) video.pause(); });
 })();

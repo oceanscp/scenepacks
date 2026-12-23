@@ -30,10 +30,9 @@ const { startServer, launchBrowser, blockExternal } = require('./test-helpers.cj
       }
     }
     await page.goto(server.baseUrl + '/cod.html#price');
-    await page.locator('.sheet-part[data-part=price] [data-cod-preview]').first().click();
-    await page.locator('#codPreview[open]').waitFor();
-    await page.locator('#codPreviewError:not([hidden])').waitFor();
-    await audit('Call of Duty preview and unavailable media fallback');
+    await page.locator('.sheet-part[data-part=price] [data-watch-pack]').first().click();
+    await page.locator('#hit[open]').waitFor();
+    await audit('Call of Duty key panel from a play button');
     await page.keyboard.press('Escape');
     await page.goto(server.baseUrl + '/cod.html#cutscenes');
     await page.locator('#mw1Missions .mw4-mission-cover').first().click();
@@ -44,10 +43,9 @@ const { startServer, launchBrowser, blockExternal } = require('./test-helpers.cj
     await page.keyboard.press('Escape');
     await page.goto(server.baseUrl + '/six.html');
     await audit('SIX episode catalog');
-    await page.locator('[data-preview][data-season="1"][data-episode="1"]').click();
-    await page.locator('#preview[open]').waitFor();
-    await page.locator('#previewError:not([hidden])').waitFor();
-    await audit('SIX preview and unavailable media fallback');
+    await page.locator('[data-watch-episode="1"][data-season="1"]').click();
+    await page.locator('#hit[open]').waitFor();
+    await audit('SIX key panel from a play button');
     await page.keyboard.press('Escape');
     await page.locator('[data-download-episode="5"][data-season="1"]').click();
     await page.locator('#hit[open]').waitFor();

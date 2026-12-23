@@ -24,8 +24,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .action.is-pressed svg { animation: press-drop .5s var(--ease-out); }
-  .action[data-preview].is-pressed svg, .action[data-cod-preview].is-pressed svg { animation: press-pop .45s var(--ease-out); }
-  body:not([data-motion=off]) :is(.action, .transfer-action, .preview-close, .preview-dialog button):active:not(:disabled) { transform: scale(.96); transition: transform .1s ease; }
 }
 @keyframes press-drop { 35% { transform: translateY(5px); } }
 @keyframes press-pop { 35% { transform: scale(1.3); } }

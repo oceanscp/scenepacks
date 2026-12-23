@@ -4,7 +4,7 @@ Looking after the collection? Start here.
 
 - [Getting started and everyday updates](MAINTENANCE.md)
 - [How the site fits together](ARCHITECTURE.md)
-- [Previews and captions](MEDIA.md)
+- [Where videos play](MEDIA.md)
 - [Artwork sources](IMAGE_SOURCES.md)
 - [Past checks and fixes](AUDIT_FIXES.md)
 

@@ -90,13 +90,12 @@ fs.mkdirSync(captureDir, { recursive: true });
       check((await page.locator('#browserNoticeStatus').textContent()).startsWith('Touch and hold') && await page.locator('#browserNoticeUrl').evaluate(el => el.selectionEnd === el.value.length), `${route}: denied clipboard shows selected URL and manual copy instructions`);
       await context.close();
     }
-    for (const [route, preview, final] of [['cod.html#price', '.sheet-part[data-part="price"] [data-cod-preview]', '#codPreviewDownload'], ['six.html', '[data-preview][data-season="1"][data-episode="1"]', '#previewDownload']]) {
+    for (const [route, watch] of [['cod.html#price', '.sheet-part[data-part="price"] [data-watch-pack]'], ['six.html', '[data-watch-episode="1"][data-season="1"]']]) {
       const { page, context } = await open(tiktok, route);
-      await page.locator(preview).first().click();
-      await page.locator(final).click();
-      check(await page.locator('#browserNotice').isVisible() && await page.locator('dialog[open]').count() === 1, `${route}: preview Download closes the player and opens only the warning`);
+      await page.locator(watch).first().click();
+      check(await page.locator('#browserNotice').isVisible() && await page.locator('dialog[open]').count() === 1, `${route}: Watch opens only the warning`);
       await page.keyboard.press('Escape');
-      check(await page.locator(preview).first().evaluate(el => el === document.activeElement), `${route}: warning restores the original preview action`);
+      check(await page.locator(watch).first().evaluate(el => el === document.activeElement), `${route}: warning restores the original play button`);
       await context.close();
     }
     const { page, context, external } = await open(`${iphone} Version/18.0 Mobile/15E148 Safari/604.1`);

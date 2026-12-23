@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   // A campaign: one card per mission, its scenes as chips. Choosing a scene
-  // opens it right under its mission's row, with a 1080p preview on request,
+  // opens it right under its mission's row, with its key panel for watching,
   // the three resolutions and the existing download flow. MW4 and each of
   // Modern Warfare I–III get one such grid.
   const packById = id => typeof COD_PACKS !== 'undefined' && COD_PACKS.find(pack => pack.id === id);
@@ -19,7 +19,7 @@
   const icon = (d, filled) => `<svg viewBox="0 0 20 20" ${filled ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"'} aria-hidden="true"><path d="${d}"/></svg>`;
   const esc = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-  // Controllers own media and rendering; cod-page owns the single URL state.
+  // Controllers own rendering; cod-page owns the single URL state.
   const controllers = new Map();
   let navigate = () => {};
   window.CampaignNavigation = {
@@ -27,12 +27,8 @@
     sceneExists(game, scene) { return controllers.get(game)?.hasScene(scene) || false; },
     activate(game, scene, quality = '4K') {
       controllers.forEach((controller, id) => controller.sync(id === game ? scene : null, quality, id === game));
-    },
-    stop() { controllers.forEach(controller => controller.stop()); }
+    }
   };
-  addEventListener('oceans:viewchange', event => {
-    if (event.detail.view !== 'cutscenes') window.CampaignNavigation.stop();
-  });
 
   function campaignGrid({ grid, packs, prefix, param }) {
   // Every scene with its three editions; a recap closes the list.
@@ -73,12 +69,9 @@
   detail.innerHTML = `
     <div class="mw4-media">
       <img class="mw4-poster" alt="" width="1200" height="510" decoding="async">
-      <button type="button" class="mw4-play"><span class="mw4-play-icon">${icon('m7 4 9 6-9 6V4Z', true)}</span><span>Play preview<small>1080p · uses data</small></span></button>
-      <p class="mw4-video-state" role="status" hidden></p>
-      <div class="mw4-video-error" role="alert" hidden><strong>Preview could not load</strong><p>You can still download this scene, or try the preview again.</p><button type="button" class="mw4-retry">Retry preview</button></div>
+      <button type="button" class="mw4-play"><span class="mw4-play-icon">${icon('m7 4 9 6-9 6V4Z', true)}</span><span>Watch <small>With your free key</small></span></button>
     </div>
     <div class="mw4-body">
-      <p class="preview-data-note mw4-data-use"></p>
       <div class="mw4-detail-head">
         <div><p class="mw4-kicker"></p><h3 class="mw4-detail-title" id="${prefix}SceneTitle" tabindex="-1"></h3></div>
         <div class="mw4-detail-nav">
@@ -94,49 +87,16 @@
       <button type="button" class="mw4-download">${icon('M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3')}<span class="mw4-download-label"></span> <span class="mw4-download-size"></span></button>
     </div>`;
   const $ = selector => detail.querySelector(selector);
-  const media = $('.mw4-media'), poster = $('.mw4-poster'), state = $('.mw4-video-state'), failure = $('.mw4-video-error');
+  const poster = $('.mw4-poster');
 
   let quality = '4K', current = 0, open = false, opener = null;
   // The download dialog resolves the chosen edition by its file URL.
   const useEdition = () => packs.forEach(([pack]) => Object.assign(pack, pack.editions[quality]));
   const saveUrl = () => navigate({ game: prefix, scene: open ? scenes[current].no : null, quality });
 
-  // Previews stream the 1080p edition, only when asked for.
-  let video = null, load = 0, slow = 0;
-  function stopPreview() {
-    load++; clearTimeout(slow);
-    if (video) { video.pause(); video.removeAttribute('src'); video.load(); video.remove(); video = null; }
-    media.classList.remove('is-playing'); state.hidden = true; failure.hidden = true;
-  }
-  function startPreview() {
-    stopPreview();
-    const id = load, scene = scenes[current];
-    video = document.createElement('video');
-    video.className = 'mw4-video'; video.controls = true; video.controlsList?.add('nodownload'); video.playsInline = true; video.preload = 'auto'; video.poster = scene.poster;
-    video.setAttribute('aria-label', `${scene.title} ${scene.kind || ''} preview in 1080p`);
-    video.addEventListener('error', () => { if (id === load) { clearTimeout(slow); state.hidden = true; failure.hidden = false; } });
-    ['playing', 'canplay'].forEach(name => video.addEventListener(name, () => { if (id === load) { clearTimeout(slow); state.hidden = true; } }));
-    video.addEventListener('waiting', () => { if (id === load && failure.hidden) { state.textContent = 'Buffering preview…'; state.hidden = false; } });
-    const file = scene.by['1080p'];
-    const source = window.archive?.previewSource ? window.archive.previewSource(file) : file.url;
-    if (!source) { video = null; failure.hidden = false; return; }
-    video.src = source;
-    window.archive?.attachPreviewTracks?.(video, file);
-    media.prepend(video); media.classList.add('is-playing');
-    state.textContent = 'Loading 1080p preview…'; state.hidden = false;
-    slow = setTimeout(() => { if (id === load && video?.readyState < 3) state.textContent = 'Still loading. You can download the scene below.'; }, 15000);
-    video.focus({ preventScroll: true });
-    video.play()?.catch(error => {
-      if (id !== load || error.name === 'AbortError') return;
-      if (error.name === 'NotAllowedError') { clearTimeout(slow); state.textContent = 'Press play in the video to start.'; }
-      else { state.hidden = true; failure.hidden = false; }
-    });
-  }
-
   function render() {
     const scene = scenes[current], file = scene.by[quality];
     poster.src = scene.poster;
-    $('.mw4-data-use').textContent = window.archive?.previewDataNotice?.(scene.by['1080p'], '', '1080p') || `Preview streams the 1080p file (${scene.by['1080p'].size}). Uses data.`;
     $('.mw4-kicker').textContent = scene.recap ? `Campaign recap · separate from the ${scenes.filter(item => !item.recap).length} scenes` : `Scene ${scene.no} of ${scenes.filter(item => !item.recap).length}${scene.kind ? ` · ${scene.kind}` : ''}`;
     $('.mw4-detail-title').textContent = scene.recap ? 'Campaign Recap' : scene.kind ? `${scene.title} · ${scene.kind}` : scene.title;
     $('[data-fact=run]').textContent = scene.run;
@@ -154,6 +114,7 @@
       button.textContent = `${button.dataset.quality} · ${variant.size}`;
       button.setAttribute('aria-label', `${button.dataset.quality} · ${variant.size}: Switch resolution`);
     });
+    $('.mw4-play').setAttribute('aria-label', `Watch with your free key: ${file.name}`);
     $('.mw4-download-label').textContent = 'Download ' + quality;
     $('.mw4-download-size').textContent = file.size;
     $('.mw4-download').setAttribute('aria-label', `Download ${quality} ${file.size}: ${file.name}`);
@@ -187,7 +148,6 @@
   }
   function show(index, { focus = false } = {}) {
     if (!scenes[index]) return;
-    if (index !== current) stopPreview();
     current = index; open = true;
     render(); place(); saveUrl();
     if (focus) {
@@ -197,7 +157,7 @@
   }
   function close() {
     const returnTo = opener;
-    stopPreview(); open = false; render(); saveUrl();
+    open = false; render(); saveUrl();
     if (returnTo?.isConnected) returnTo.focus();
   }
 
@@ -209,8 +169,6 @@
     opener = target;
     show(index, { focus: true });
   });
-  $('.mw4-play').addEventListener('click', startPreview);
-  $('.mw4-retry').addEventListener('click', startPreview);
   $('.mw4-close').addEventListener('click', close);
   detail.querySelectorAll('.mw4-step').forEach(button => button.addEventListener('click', () => {
     const index = current + Number(button.dataset.step);
@@ -236,23 +194,19 @@
     setQuality(button.dataset.quality);
     $('.mw4-res input:checked')?.focus();
   }));
-  $('.mw4-download').addEventListener('click', event => {
+  // Watch and Download both open the key panel for this scene.
+  ['.mw4-play', '.mw4-download'].forEach(selector => $(selector).addEventListener('click', event => {
     const file = scenes[current].by[quality];
-    video?.pause();
     if (typeof window.archive?.askFile === 'function') window.archive.askFile(file, file.name + ' · ' + quality, event.currentTarget);
     else document.getElementById('mw4Fallback').hidden = false;
-  });
+  }));
   addEventListener('resize', place);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreview(); });
-  document.addEventListener('play', event => { if (video && event.target !== video) video.pause(); }, true);
 
   controllers.set(prefix, {
     hasScene(no) { return scenes.some(scene => scene.no === no); },
-    stop: stopPreview,
     sync(no, selectedQuality, active) {
       const linked = active && scenes.find(scene => scene.no === no);
       const next = linked ? linked.index : 0;
-      if (!active || !linked || next !== current) stopPreview();
       quality = QUALITIES.includes(selectedQuality) ? selectedQuality : '4K';
       current = next;
       open = !!linked;

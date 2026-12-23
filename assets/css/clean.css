@@ -275,7 +275,7 @@ body[data-world] dialog { border-radius: 18px; }
 body[data-world] .download-dialog.transfer-dialog { background: var(--panel-strong); }
 body[data-world] .transfer-action { border-radius: 999px; background: var(--ink); color: #09090a; }
 body[data-world] .transfer-action:hover { background: var(--accent); filter: none; }
-body[data-world] .transfer-heading h2, body[data-world] .preview-heading h2 { font-family: var(--title); }
+body[data-world] .transfer-heading h2 { font-family: var(--title); }
 .plain-main { padding-top: calc(var(--head) + 24px); }
 body[data-world] .quality-head h1 { font-family: var(--title); }
 body[data-world] .quality-tip { border-radius: 12px; }
@@ -366,50 +366,6 @@ body[data-world] .quality-tip { border-radius: 12px; }
 .tiles > li.tiles-heading { width: 100%; height: auto; aspect-ratio: auto; margin-top: 32px; animation: none; text-align: left; }
 .tiles-heading h2 { margin: 0 0 4px; color: var(--muted); font: 600 13px/1.5 var(--font); letter-spacing: .14em; text-transform: uppercase; }
 
-/* ---------- Scene preview: the video on the left, everything about it on the right ---------- */
-:is(.cod-preview, .six-preview).preview-dialog { width: min(1320px, calc(100% - 48px)); overflow: hidden; background: var(--panel-strong); border-radius: 20px; }
-:is(.cod-preview, .six-preview) .cp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; max-height: calc(100svh - 40px); }
-:is(.cod-preview, .six-preview) .cp-stage { padding: 18px; background: #0c0c0d; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
-:is(.cod-preview, .six-preview) .preview-screen { border-radius: 12px; }
-:is(.cod-preview, .six-preview) .cp-under { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 4px 0; }
-:is(.cod-preview, .six-preview) .cp-under p { margin: 0; font-size: 12px; color: var(--muted); }
-:is(.cod-preview, .six-preview) .cp-under .preview-meta { flex: none; font-variant-numeric: tabular-nums; }
-:is(.cod-preview, .six-preview) .cp-side { display: flex; flex-direction: column; gap: 18px; padding: 22px 24px 24px; border-left: 1px solid rgba(255,255,255,.07); overflow: auto; min-height: 0; }
-:is(.cod-preview, .six-preview) .cp-head { display: flex; align-items: center; justify-content: space-between; }
-:is(.cod-preview, .six-preview) .preview-label { color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
-:is(.cod-preview, .six-preview) .preview-close { border-radius: 999px; }
-:is(.cod-preview, .six-preview) .preview-heading h2 { margin: 0; font: 400 clamp(34px, 3.4vw, 48px)/.92 var(--title); text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
-:is(.cod-preview, .six-preview) .cp-game { margin-top: 10px; color: var(--muted); font-size: 13px; }
-:is(.cod-preview, .six-preview) .cp-specs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; overflow: hidden; }
-:is(.cod-preview, .six-preview) .cp-specs div { padding: 11px 12px; min-width: 0; }
-:is(.cod-preview, .six-preview) .cp-specs div + div { border-left: 1px solid rgba(255,255,255,.08); }
-:is(.cod-preview, .six-preview) .cp-specs dt { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-:is(.cod-preview, .six-preview) .cp-specs dd { margin: 4px 0 0; font: 400 20px/1 var(--title); white-space: nowrap; }
-:is(.cod-preview, .six-preview) .cp-parts { display: grid; gap: 8px; margin: 0; }
-:is(.cod-preview, .six-preview) .cp-parts .cp-part { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 8px; border: 1px solid transparent; border-radius: 12px; background: rgba(255,255,255,.03); text-align: left; color: var(--ink); transition: background .2s ease, border-color .2s ease; }
-:is(.cod-preview, .six-preview) .cp-parts .cp-part:hover:not(:disabled) { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
-:is(.cod-preview, .six-preview) .cp-parts .cp-part[aria-pressed=true] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--ink); }
-:is(.cod-preview, .six-preview) .cp-part img { width: 92px; aspect-ratio: 16/9; object-fit: cover; border-radius: 7px; flex: none; }
-:is(.cod-preview, .six-preview) .cp-part strong { display: block; font-size: 13px; font-weight: 600; }
-:is(.cod-preview, .six-preview) .cp-part small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
-:is(.cod-preview, .six-preview) .cp-now { margin-left: auto; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-:is(.cod-preview, .six-preview) .cp-parts .mw4-scene-select { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
-:is(.cod-preview, .six-preview) .cp-parts select { min-height: 44px; border-radius: 12px; }
-:is(.cod-preview, .six-preview) .cp-foot { margin-top: auto; }
-:is(.cod-preview, .six-preview) .cp-foot .preview-download { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700; }
-:is(.cod-preview, .six-preview) .cp-foot .preview-download svg { width: 18px; height: 18px; }
-:is(.cod-preview, .six-preview) .cp-foot .preview-download:hover:not(:disabled) { filter: brightness(1.06); }
-@media (max-width: 900px) {
-  :is(.cod-preview, .six-preview).preview-dialog { width: calc(100% - 20px); max-height: calc(100svh - 20px); overflow: auto; }
-  :is(.cod-preview, .six-preview) .cp-grid { grid-template-columns: minmax(0, 1fr); max-height: none; }
-  :is(.cod-preview, .six-preview) .cp-stage { padding: 58px 10px 10px; }
-  :is(.cod-preview, .six-preview) .cp-side { border-left: 0; border-top: 1px solid rgba(255,255,255,.07); padding: 18px 16px 20px; overflow: visible; }
-  :is(.cod-preview, .six-preview).preview-dialog { position: fixed; }
-  :is(.cod-preview, .six-preview) .preview-close { position: absolute; top: 7px; right: 10px; z-index: 6; width: 44px; height: 44px; }
-  :is(.cod-preview, .six-preview) .cp-under { flex-direction: column; gap: 4px; }
-  /* The download stays in reach while the rest of the panel scrolls. */
-  :is(.cod-preview, .six-preview) .cp-foot { position: sticky; z-index: 2; bottom: 0; margin: 0 -16px -20px; padding: 12px 16px 16px; background: var(--panel-strong); }
-}
 
 /* ---------- Home: a big Call of Duty card, SIX and "Just added" beside it ---------- */
 .home-b { place-items: center; }
@@ -475,31 +431,6 @@ body[data-world] .quality-tip { border-radius: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .hb { animation: none; } .hb-card, .hb-card img, .hb-arrow, .hb-tile img { transition: none; } }
 
-/* SIX preview: the same window, its scene list in the panel */
-.six-preview .cp-side { gap: 16px; }
-.six-preview .cp-browse { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
-:is(.cod-preview, .six-preview) .preview-seasons { display: flex; gap: 4px; margin: 0; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
-:is(.cod-preview, .six-preview) .preview-seasons { flex: none; }
-:is(.cod-preview, .six-preview) .preview-seasons button { flex: 1; height: 34px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 12px; font-weight: 600; }
-:is(.cod-preview, .six-preview) .preview-seasons button[aria-pressed=true] { background: rgba(255,255,255,.12); border: 0; color: var(--ink); }
-.six-preview .preview-list { display: grid; gap: 6px; max-height: none; flex: 1; min-height: 120px; overflow: auto; margin: 0; padding: 0; list-style: none; scrollbar-width: thin; }
-.six-preview .preview-list li + li { margin: 0; }
-.six-preview .preview-episode { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 7px; border: 1px solid transparent; border-radius: 12px; background: rgba(255,255,255,.03); text-align: left; color: var(--ink); }
-.six-preview .preview-episode:hover:not(:disabled) { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
-.six-preview .preview-episode[aria-current=true] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.six-preview .preview-episode img { width: 76px; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 7px; flex: none; }
-.six-preview .preview-episode strong { display: block; font-size: 13px; font-weight: 600; }
-.six-preview .preview-episode small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
-.six-preview .cp-foot { margin-top: 0; }
-@media (min-width: 901px) { .six-preview .cp-grid { height: min(760px, calc(100svh - 40px)); } .six-preview .cp-side { overflow: hidden; } }
-@media (max-width: 900px) {
-  .six-preview .preview-list { display: flex; overflow-x: auto; overflow-y: hidden; gap: 8px; min-height: 0; padding-bottom: 6px; scroll-snap-type: x mandatory; }
-  .six-preview .preview-list li { flex: 0 0 150px; scroll-snap-align: start; }
-  .six-preview .preview-episode { flex-direction: column; align-items: flex-start; }
-  .six-preview .preview-episode img { width: 100%; }
-  .six-preview .cp-browse { flex: none; }
-}
-
 /* SIX: both seasons side by side */
 .sx-head { display: flex; align-items: flex-end; gap: 24px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
 .sx-head img { width: 92px; height: 92px; border-radius: 18px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
@@ -544,8 +475,7 @@ body[data-world=cod] .tiles-page + .site-footer { width: min(1320px, calc(100% -
 /* ---------- Fingers need more room than a pointer ---------- */
 @media (pointer: coarse) {
   .seg > button { min-height: 44px; }
-  :is(.cod-preview, .six-preview) .preview-seasons button { height: 44px; min-height: 44px; }
-  .mw4-step, .mw4-close, .preview-close, .transfer-close { width: 44px; height: 44px; }
+  .mw4-step, .mw4-close, .transfer-close { width: 44px; height: 44px; }
   body[data-world] .brand { min-width: 44px; min-height: 44px; }
   .sx-dl i { width: 44px; height: 44px; }
 }

@@ -22,14 +22,13 @@ const { startServer, launchBrowser, blockExternal } = require('./test-helpers.cj
     });
 
     await go('cod.html');
-    for (const action of ['[data-cod-preview]', '[data-download-pack]']) {
+    for (const action of ['[data-watch-pack]', '[data-download-pack]']) {
       await click('.tile[href="#price"]');
       await click('[data-part=price] ' + action);
       await page.locator('dialog[open]').waitFor();
       await page.goBack();
       await page.locator('#sheet').waitFor({ state: 'hidden' });
       assert.equal(await page.locator('dialog[open]').count(), 0, 'Back closes dependent dialogs');
-      await page.locator('#codVideo source').waitFor({ state: 'detached' });
     }
 
     for (const hash of ['#cutscenes', '']) {
@@ -64,55 +63,41 @@ const { startServer, launchBrowser, blockExternal } = require('./test-helpers.cj
     assert(await page.locator('#sheet').isVisible());
 
     await go('cod.html#price');
-    const price = '[data-cod-preview="price-mw4"]';
-    assert.doesNotMatch(await page.locator(price).getAttribute('aria-label'), /4K/);
+    const price = '[data-watch-pack="price-mw4"]', panel = page.locator('#hit');
+    assert.equal(await page.locator(price).getAttribute('aria-label'), 'Watch John Price, Modern Warfare 4 with a free key');
     await click(price);
-    const source = await page.locator('#codVideo source').getAttribute('src');
-    assert.match(source, /1080p/);
-    await click('#codPreviewQuality button:text-is("1080p")');
-    const parts = page.locator('#codPreviewParts small');
-    assert.match(await parts.first().textContent(), /1\.61 GB/);
-    assert.match(await parts.last().textContent(), /1\.46 GB/);
-    await click('#codPreviewQuality button:text-is("4K")');
-    assert.match(await parts.first().textContent(), /1\.93 GB/);
-    assert.equal(await page.locator('#codVideo source').getAttribute('src'), source);
-    assert.match(await page.locator('#codPreviewDataNote').textContent(), /1080p/);
+    assert.equal(await page.locator('#hitProduct').textContent(), 'John Price Scenepack');
+    assert.equal(await page.locator('#hitKey').getAttribute('href'), 'unlock.html?pack=price');
+    assert.match(await panel.innerText(), /watch and download/);
+    await click('#hitNo');
+    assert(await focused(price), 'closing the panel returns to the play button');
     await go('quality.html');
     const guide = await page.locator('main').innerText();
     assert.match(guide, /2560 × 1090/);
     assert.doesNotMatch(guide, /preview plays the size you pick/i);
 
     await go('six.html');
-    await page.evaluate(() => { location.hash = 'preview=s1-e01-p1'; });
-    await page.locator('#preview[open]').waitFor();
-    await page.goBack();
-    await page.locator('#preview').waitFor({ state: 'hidden' });
-    await page.locator('#previewVideo source').waitFor({ state: 'detached' });
-    await click('[data-preview][data-season="1"][data-episode="1"]');
-    await click('[data-preview-ep="2"]');
-    await page.goBack();
-    await page.waitForURL('**/six.html');
-    await page.locator('#preview').waitFor({ state: 'hidden' });
-    await page.goForward();
-    await page.locator('#preview[open]').waitFor();
-    assert.equal(new URL(page.url()).hash, '#preview=s1-e02-p1');
-    await click('#previewClose');
-    await page.waitForURL('**/six.html');
-    await click('[data-preview][data-season="1"][data-episode="1"]');
-    await click('[data-preview-ep="2"]');
-    await click('#previewDownload');
-    assert.match(await page.locator('#hitCover').getAttribute('src'), /s1-e02\.jpg/);
-    await page.waitForURL('**/six.html');
+    await click('[data-watch-episode="1"][data-season="2"]');
+    assert.equal(await page.locator('#hitKey').getAttribute('href'), 'unlock.html?pack=six-s2');
     await click('#hitNo');
-    await go('six.html#t=60&preview=s1-e05-p2');
-    await page.locator('#preview[open]').waitFor();
-    assert.equal(new URL(page.url()).hash, '#preview=s1-e05-p2&t=60');
-    await page.reload();
-    assert.equal(new URL(page.url()).hash, '#preview=s1-e05-p2&t=60');
-    await click('#previewDownload');
-    assert.match(await page.locator('#hitCover').getAttribute('src'), /s1-e05-part2\.jpg/);
-    await page.waitForURL('**/six.html');
+    assert(await focused('[data-watch-episode="1"][data-season="2"]'));
+    // Old shared scene links open that scene's panel and leave a clean address.
+    await page.evaluate(() => { location.hash = 'preview=s1-e01-p1'; });
+    await page.locator('#hit[open]').waitFor();
+    assert.match(await page.locator('#hitCover').getAttribute('src'), /s1-e01\.jpg/);
+    await click('#hitNo');
+    for (const link of ['six.html#t=60&preview=s1-e05-p2', 'cod.html#preview=s1-e05-p2&t=60']) {
+      await go('quality.html');
+      await go(link);
+      await page.waitForURL('**/six.html');
+      await page.locator('#hit[open]').waitFor();
+      assert.match(await page.locator('#hitCover').getAttribute('src'), /s1-e05-part2\.jpg/);
+      assert.equal(await page.locator('#hitKey').getAttribute('href'), 'unlock.html?pack=six-s1');
+    }
+    await go('six.html#preview=s1-e44-p1');
+    await page.locator('#archiveActionError').waitFor();
+    assert.equal(await page.locator('video').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS: player history, linked scenes, focus, game changes, edition details, guide and SIX links');
+    console.log('PASS: watch buttons and history, linked scenes, focus, game changes, edition details, guide and SIX links');
   } finally { await browser?.close(); await server.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

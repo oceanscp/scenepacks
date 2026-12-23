@@ -83,57 +83,12 @@ h1, h2 { font-family: var(--display); }
 dialog { color: var(--ink); background: var(--panel-strong); border: 1px solid var(--line-strong); border-radius: 16px; padding: 0; max-height: calc(100svh - 40px); box-shadow: 0 30px 100px #0009; }
 dialog::backdrop { background: rgba(1,4,9,.82); }
 body:has(dialog[open]) { overflow: hidden; }
-.preview-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 24px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-.preview-close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: transparent; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
-.preview-close:hover { background: rgba(225,248,243,.07); }
 .download-dialog { width: min(520px, calc(100% - 32px)); }
-.preview-dialog { width: min(1280px, calc(100% - 48px)); overflow: auto; }
-.preview-top { position: sticky; top: 0; background: var(--panel-strong); z-index: 4; }
-.preview-layout { display: grid; grid-template-columns: minmax(0,1fr) 260px; }
-.preview-main { padding: 24px; min-width: 0; }
-.preview-kicker { margin-bottom: 8px; color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
-.preview-heading h2 { margin-bottom: 10px; font: 400 clamp(36px, 4.6vw, 60px)/.92 var(--title); letter-spacing: .01em; text-transform: uppercase; overflow-wrap: anywhere; text-wrap: balance; }
-.preview-game { margin-left: .35em; color: var(--accent); font: 700 .42em/1 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .08em; vertical-align: .55em; white-space: nowrap; }
-.preview-meta { color: var(--muted); font-size: 12px; margin-bottom: 18px; }
-.preview-screen { position: relative; aspect-ratio: 16/9; background: #000; border-radius: 8px; overflow: hidden; }
-.preview-screen video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
-.preview-state { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px); padding: 8px 12px; background: var(--panel-strong); border-radius: 6px; font-size: 12px; pointer-events: none; }
-.preview-error { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 20px; text-align: center; background: var(--panel-strong); }
-.preview-error p { color: var(--muted); font-size: 13px; max-width: 42ch; margin: 8px 0 16px; }
-.preview-error button, .preview-tools button, .preview-tools select, .preview-bottom button, .preview-nav button, .preview-parts button, .preview-seasons button { min-height: 42px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 12px; background: rgba(225,248,243,.04); font-size: 12px; }
-.preview-dialog button:hover:not(:disabled) { border-color: var(--mint); }
-.preview-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.preview-tools label { font-size: 12px; color: var(--muted); }
-.preview-tools select option { background: var(--page); }
-.preview-jump { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.preview-jump input { width: 88px; min-height: 42px; padding: 8px; border: 1px solid var(--line-strong); background: #03090d; border-radius: 8px; }
-.preview-feedback { width: 100%; font-size: 12px; color: var(--mint); }
-.preview-feedback:empty { display: none; }
-.preview-bottom { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); align-items: center; }
-.preview-bottom p { flex: 1 1 100%; font-size: 12px; color: var(--muted); }
-.preview-bottom .preview-download { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; background: var(--mint); color: var(--mint-ink); border-color: var(--mint); }
-.preview-link { width: 100%; flex: 1 1 100%; background: #03090d; border: 1px solid var(--line-strong); border-radius: 8px; padding: 12px; }
-.preview-sidebar { padding: 24px 16px; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.preview-sidebar h3 { font-weight: 500; font-size: 16px; margin-bottom: 14px; }
-.preview-seasons { display: flex; gap: 6px; margin-bottom: 14px; }
-.preview-seasons button { flex: 1; }
-.preview-seasons button[aria-pressed=true], .preview-parts button[aria-pressed=true] { background: var(--mint); border-color: var(--mint); color: var(--mint-ink); }
-.preview-list { margin: 0; padding: 0; list-style: none; overflow: auto; max-height: 420px; flex: 1; scrollbar-width: thin; }
-.preview-list li + li { margin-top: 6px; }
-.preview-episode { display: flex; gap: 10px; align-items: center; width: 100%; padding: 8px; text-align: left; border: 1px solid transparent; border-radius: 8px; background: transparent; }
-.preview-episode[aria-current=true] { border-color: var(--mint); background: color-mix(in srgb, var(--accent) 7%, transparent); }
-.preview-episode img { width: 64px; height: 40px; object-fit: cover; border-radius: 4px; }
-.preview-episode strong { display: block; font-size: 12px; font-weight: 500; }
-.preview-episode small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
-.preview-nav { display: flex; gap: 8px; padding-top: 16px; margin-top: auto; }
-.preview-nav button { flex: 1; padding: 8px 5px; }
-.preview-parts { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .action-error { position: fixed; z-index: 40; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 32px); padding: 12px 16px; transform: translateX(-50%); background: var(--panel-strong); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 12px 36px rgba(0,0,0,.4); color: var(--ink); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
 .no-script { position: relative; z-index: 1; padding: 24px; text-align: center; background: var(--panel-strong); color: var(--muted); }
 @media (max-width: 1100px) {
   .site-header, .catalog-main { width: calc(100% - 48px); }
   .site-nav { gap: 24px; }
-  .preview-jump { margin-left: 0; }
 }
 @media (max-width: 760px) {
   .site-header, .catalog-main { width: calc(100% - 40px); }
@@ -143,28 +98,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .site-nav a { font-size: 13px; }
   .site-nav a::after { bottom: 8px; }
   .catalog-main { padding-bottom: 48px; }
-  .preview-dialog { width: calc(100% - 20px); max-height: calc(100svh - 20px); }
-  .preview-layout { grid-template-columns: minmax(0,1fr); }
-  .preview-top { padding: 10px 16px; font-size: 11px; }
-  .preview-main { padding: 16px; }
-  .preview-sidebar { border-left: 0; border-top: 1px solid var(--line); padding: 16px; }
-  .preview-sidebar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  .preview-seasons { min-width: 210px; flex: 1; }
-  .preview-list { display: flex; gap: 8px; padding-bottom: 10px; max-height: none; }
-  .preview-list li { flex: 0 0 148px; }
-  .preview-list li + li { margin-top: 0; }
-  .preview-episode { flex-direction: column; align-items: flex-start; }
-  .preview-episode img { width: 100%; height: auto; aspect-ratio: 16/9; }
-  .preview-jump { width: 100%; }
-  .preview-jump input { flex: 1; min-width: 0; }
-  .preview-error { padding: 10px; }
-  .preview-error p { font-size: 11px; margin: 5px 0 10px; }
-  .preview-error button { min-height: 36px; padding: 6px 12px; }
-  .preview-error strong { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-
-.preview-data-note { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }

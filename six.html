@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://oceans-scenepacks.goatcounter.com; media-src 'self' https://github.com https://release-assets.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://oceans-scenepacks.goatcounter.com; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://oceanscp.github.io/scenepacks/six.html">
 <meta property="og:url" content="https://oceanscp.github.io/scenepacks/six.html">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -20,21 +20,20 @@
 <link rel="alternate icon" href="assets/images/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/images/icon-180.png">
 <link rel="preload" href="assets/images/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=20261126.1">
-<link rel="stylesheet" href="assets/css/motion.css?v=20261126.1">
+<link rel="stylesheet" href="assets/css/site.css?v=20261223.3">
+<link rel="stylesheet" href="assets/css/motion.css?v=20261223.3">
 <link rel="stylesheet" href="assets/css/download.css?v=20261223.1">
 <link rel="stylesheet" href="assets/css/credit.css?v=20261126.1">
-<link rel="stylesheet" href="assets/css/clean.css?v=20261214.1">
+<link rel="stylesheet" href="assets/css/clean.css?v=20261223.3">
 <script src="assets/js/arrival.js?v=20261126.1"></script>
 <script src="assets/js/count.js?v=20261126.1" defer></script>
 <script src="assets/js/ui.js?v=20261126.1" defer></script>
 <script src="assets/data/archive-data.js?v=20261223.1" defer></script>
-<script src="assets/js/six-page.js?v=20261126.1" defer></script>
+<script src="assets/js/six-page.js?v=20261223.3" defer></script>
 <script src="assets/data/payhip-packs.js?v=20261223.1" defer></script>
 <script src="assets/js/credit.js?v=20261126.1" defer></script>
-<script src="assets/js/site.js?v=20261223.1" defer></script>
-<script src="assets/js/motion.js?v=20261126.1" defer></script>
-<script src="assets/js/player.js?v=20261214.1" defer></script>
+<script src="assets/js/site.js?v=20261223.3" defer></script>
+<script src="assets/js/motion.js?v=20261223.3" defer></script>
 </head>
 <body data-world="six" data-theme="night" data-motion="on">
 <a class="skip-link" href="#main">Skip to the episodes</a>
@@ -53,7 +52,7 @@
 </footer>
 <dialog class="download-dialog transfer-dialog" id="hit" aria-labelledby="hitT" aria-describedby="hitS hitNote">
   <div class="transfer-poster"><img class="transfer-cover" id="hitCover" src="assets/images/icon.svg" alt="" width="960" height="408" hidden></div>
-  <button class="transfer-close" type="button" id="hitNo" aria-label="Cancel download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <button class="transfer-close" type="button" id="hitNo" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   <div class="transfer-body">
   <div class="transfer-heading"><p class="transfer-kicker" id="hitS"></p><h2 id="hitT">Scene pack</h2></div>
   <ul class="transfer-tags" id="hitMeta" hidden></ul>
@@ -61,42 +60,13 @@
   <ol class="transfer-steps">
     <li>Find <strong id="hitProduct"></strong> in my store and order it for €0</li>
     <li>Copy the key from your order</li>
-    <li>Unlock the pack here and download</li>
+    <li>Unlock the pack here to watch and download</li>
   </ol>
   <a class="transfer-action" id="hitGo" href="https://payhip.com/oceanxae" target="_blank" rel="noopener"><span>Get my free key</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <a class="transfer-key" id="hitKey" href="unlock.html">I already have a key</a>
   <p class="transfer-credit">Please credit <a href="https://www.tiktok.com/@oceanxaep" target="_blank" rel="noopener noreferrer">@oceanxaep</a> on TikTok</p>
   </div>
 </dialog>
-<dialog class="preview-dialog six-preview" id="preview" aria-labelledby="previewTitle previewKicker">
-  <div class="cp-grid">
-    <div class="cp-stage">
-      <div class="preview-screen">
-        <video id="previewVideo" controls controlslist="nodownload" playsinline preload="none" aria-describedby="previewDataNote" aria-label="Joe Graves scene pack preview"></video>
-        <span class="preview-state" id="previewState" role="status">Loading preview…</span>
-        <div class="preview-error" id="previewError" role="alert" hidden>
-          <strong>Preview unavailable</strong>
-          <p>The video could not load. Check your connection and try again, or download it.</p>
-          <button type="button" id="previewRetry">Try again</button>
-        </div>
-      </div>
-      <div class="cp-under"><p class="preview-data-note" id="previewDataNote"></p><p class="preview-meta" id="previewMeta"></p></div>
-    </div>
-    <aside class="cp-side">
-      <div class="cp-head"><span class="preview-label">Scene preview</span><button type="button" class="preview-close" id="previewClose" aria-label="Close preview" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-      <div class="preview-heading"><h2 id="previewTitle">Pilot</h2><p class="cp-game" id="previewKicker">Joe Graves · S01 E01</p></div>
-      <dl class="cp-specs"><div><dt>Length</dt><dd id="previewSpecRun"></dd></div><div><dt>Size</dt><dd id="previewSpecSize"></dd></div><div><dt>Episode</dt><dd id="previewSpecEp"></dd></div></dl>
-      <div class="preview-parts cp-parts" id="previewParts" role="group" aria-label="Scene pack parts" hidden></div>
-      <div class="cp-browse">
-        <div class="preview-seasons" role="group" aria-label="Choose a season">
-          <button type="button" data-preview-season="1" aria-pressed="true">Season 1</button>
-          <button type="button" data-preview-season="2" aria-pressed="false">Season 2</button>
-        </div>
-        <ol class="preview-list" id="previewList" aria-label="Joe Graves scene packs from season 1"></ol>
-      </div>
-      <div class="cp-foot"><button type="button" class="preview-download" id="previewDownload"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="previewDownloadLabel">Download</span></button></div>
-    </aside>
-  </div>
-</dialog><noscript><p class="no-script">Enable JavaScript to preview and download the scene packs.</p></noscript>
+<noscript><p class="no-script">Enable JavaScript to watch and download the scene packs.</p></noscript>
 </body>
 </html>

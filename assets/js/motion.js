@@ -9,7 +9,6 @@
   const enabled = () => document.body.dataset.motion !== 'off' && !reduced.matches;
   const animations = new Map();
   const closing = new Set();
-  const scenes = new WeakMap();
   const dialogs = [...document.querySelectorAll('dialog')];
 
   function cancel(element) {
@@ -62,9 +61,7 @@
      Dialogs rise in. */
   function resetDialog(dialog) {
     cancel(dialog);
-    dialog.querySelectorAll('.preview-heading, .preview-screen').forEach(cancel);
     closing.delete(dialog);
-    scenes.delete(dialog);
     dialog.classList.remove('is-closing');
   }
   function enterDialog(dialog) {
@@ -83,7 +80,6 @@
     cancel(dialog);
     closing.add(dialog);
     dialog.classList.add('is-closing');
-    dialog.querySelector('video')?.pause();
     const exit = animate(dialog, [start, { opacity: 0, transform: 'translateY(10px) scale(.98)' }], 220);
     if (!exit) { dialog.close(); return; }
     exit.finished.then(() => {
@@ -109,41 +105,16 @@
       event.stopImmediatePropagation();
       closeDialog(dialog);
     }, true);
-    // Also covers a valid scene deep link opened by the following player script.
+    // Also covers a scene link, whose panel is already open.
     if (dialog.open) enterDialog(dialog);
   });
   document.addEventListener('click', event => {
-    const dismiss = event.target.closest('#hitNo, #codPreviewClose, #previewClose');
+    const dismiss = event.target.closest('#hitNo');
     if (!dismiss || !enabled()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     closeDialog(dismiss.closest('dialog'));
   }, true);
-
-  function sceneChange(dialog) {
-    if (!dialog?.open) return;
-    // A scene hash can arrive during dismissal without reloading the document.
-    // The new scene owns the still-open player and cancels the stale close.
-    if (closing.has(dialog)) {
-      const current = getComputedStyle(dialog);
-      const start = { opacity: current.opacity, transform: current.transform };
-      cancel(dialog);
-      closing.delete(dialog);
-      dialog.classList.remove('is-closing');
-      animate(dialog, [start, { opacity: 1, transform: 'translateY(0) scale(1)' }]);
-    }
-    const heading = dialog.querySelector('.preview-heading');
-    const signature = heading?.textContent;
-    const previous = scenes.get(dialog);
-    scenes.set(dialog, signature);
-    if (!previous || signature === previous || !enabled()) return;
-    const screen = dialog.querySelector('.preview-screen');
-    cancel(heading);
-    cancel(screen);
-    animate(heading, [{ opacity: .4, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], 360, 0, easeOut);
-    animate(screen, [{ opacity: .55, transform: 'scale(.985)' }, { opacity: 1, transform: 'scale(1)' }], 360, 0, easeOut);
-  }
-  window.archiveMotion = { sceneChange };
 
   /* ---------- Buttons answer the press ---------- */
   document.addEventListener('click', event => {

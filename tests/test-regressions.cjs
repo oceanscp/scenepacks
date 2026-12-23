@@ -2,15 +2,6 @@
 const assert = require('node:assert/strict');
 const { startServer, launchBrowser, blockExternal } = require('./test-helpers.cjs');
 
-// A short in-memory audio stream exercises real media lifecycle without fetching packs.
-function silentWave() {
-  const samples = 8000 * 12, data = Buffer.alloc(44 + samples * 2);
-  data.write('RIFF'); data.writeUInt32LE(data.length - 8, 4); data.write('WAVEfmt ', 8);
-  data.writeUInt32LE(16, 16); data.writeUInt16LE(1, 20); data.writeUInt16LE(1, 22);
-  data.writeUInt32LE(8000, 24); data.writeUInt32LE(16000, 28);
-  data.writeUInt16LE(2, 32); data.writeUInt16LE(16, 34); data.write('data', 36); data.writeUInt32LE(samples * 2, 40);
-  return data;
-}
 (async () => {
   const server = await startServer({ mountPath: '/scenepacks' });
   let browser;
@@ -18,7 +9,6 @@ function silentWave() {
     browser = await launchBrowser();
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     await blockExternal(context, server.origin);
-    await context.route('https://github.com/**', route => route.fulfill({ status: 200, contentType: 'audio/wav', body: silentWave() }));
     const page = await context.newPage(), errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const goto = suffix => page.goto(server.baseUrl + '/cod.html' + (suffix || ''));
@@ -90,15 +80,13 @@ function silentWave() {
 
     await page.locator('.tile[href="#cutscenes"]').click(); await openScene('mw1');
     await page.locator('#mw1Detail .mw4-play').click();
-    await page.waitForFunction(() => { const video = document.querySelector('.mw4-video'); return video && !video.paused && video.readyState >= 2; });
-    await page.evaluate(() => { window.lastPreview = document.querySelector('.mw4-video'); });
+    assert.equal(await page.locator('#hitKey').getAttribute('href'), 'unlock.html?pack=trailers', 'a scene play button leads to its key');
+    assert.equal(await page.locator('#hitT').textContent(), '01 — Verdansk');
+    await page.locator('#hitNo').click();
+    assert.equal(await page.locator('#mw1Detail .mw4-play').evaluate(el => el === document.activeElement), true, 'the panel returns to the play button');
     await page.locator('#tab-mw2').click();
-    assert.equal(await page.evaluate(() => lastPreview.paused && !lastPreview.isConnected && lastPreview.getAttribute('src') === null), true, 'switching campaign stops and unloads the real media stream');
-    await openScene('mw2'); await page.locator('#mw2Detail .mw4-play').click();
-    await page.waitForFunction(() => { const video = document.querySelector('.mw4-video'); return video && !video.paused && video.readyState >= 2; });
-    await page.evaluate(() => { window.lastPreview = document.querySelector('.mw4-video'); });
+    assert.equal(await page.locator('video').count(), 0, 'no video streams without a key');
     await page.locator('.sheet-close').click(); await hidden();
-    assert.equal(await page.evaluate(() => lastPreview.paused && !lastPreview.isConnected && lastPreview.getAttribute('src') === null), true, 'closing the collection stops and unloads media');
 
     // Closing and immediately reopening must wait for the pending history step.
     await page.locator('.tile[href="#cutscenes"]').click();
@@ -160,7 +148,7 @@ function silentWave() {
       await page.locator('#hitNo').click();
     }
     assert.deepEqual(errors, [], 'no runtime errors');
-    console.log('PASS: campaign URL/history, preview lifecycle, nested Escape, modal focus, quality keyboard controls, legacy links, 249 downloads and Payhip links');
+    console.log('PASS: campaign URL/history, play buttons, nested Escape, modal focus, quality keyboard controls, legacy links, 249 downloads and Payhip links');
   } finally {
     await browser?.close(); await server.close();
   }

@@ -5,7 +5,7 @@
   // opens its sheet (shelf.js): the packs from Modern Warfare to MW4, each in
   // 4K, 2K and 1080p, and for Price, Ghost and Gaz their gameplay. Everything
   // is built from COD_PACKS here, before site.js and motion.js run, so
-  // Preview and Download work on these rows as on any other card.
+  // Watch and Download work on these rows as on any other card.
   const cast = document.getElementById('cast');
   if (!cast || !window.Shelf || typeof COD_PACKS === 'undefined') return;
 
@@ -61,7 +61,7 @@
   // ---------- The versions of a pack ----------
   // A pack is one version; its others sit in "editions" keyed 4K, 2K or
   // 1080p, each with its own files and meta. Every version becomes a pack of
-  // its own in COD_PACKS, so the download and preview dialogs find it by id.
+  // its own in COD_PACKS, so the key panel finds it by id.
   function versions(pack) {
     const found = { [qualityOf(pack)]: pack };
     Object.entries(pack.editions || {}).forEach(([q, edition]) => {
@@ -83,12 +83,10 @@
   function block(pack, { name, all = false } = {}) {
     const found = versions(pack);
     const first = QUALITIES.find(q => found[q]);
-    const lightest = [...QUALITIES].reverse().find(q => found[q]);
     const label = `${pack.title}, ${pack.chapter}`;
     const key = `r${++rowNo}`;
     const logo = !name && LOGOS[pack.chapter];
     const ids = esc(JSON.stringify(Object.fromEntries(Object.entries(found).map(([q, p]) => [q, p.id]))));
-    const canPreview = found[lightest].files.every(file => file.direct !== false);
     const offered = all ? QUALITIES : QUALITIES.filter(q => found[q]);
     const choice = offered.length > 1
       ? `<div class="seg" role="radiogroup" aria-label="Quality" data-pill><span class="pill"></span>${offered.map(q => found[q]
@@ -99,7 +97,7 @@
       <div class="pack-cover"><span class="cover-frame"><img src="${pack.poster}" alt="" loading="lazy"></span><span class="game-shade"></span>
         <div class="game-id">${logo ? `<img src="${logo}" alt="" loading="lazy">` : `<span class="game-word">${esc(name || pack.chapter)}</span>`}<h3 class="sr-only" id="${key}">${esc(name || pack.chapter)}</h3></div>
         <span class="game-time">${runOf(pack)}</span>
-        ${canPreview ? `<button class="row-play" type="button" data-cod-preview="${found[first].id}" aria-label="Preview ${esc(label)}, ${lightest}"><i>${PLAY}</i></button>` : ''}</div>
+        <button class="row-play" type="button" data-watch-pack="${found[first].id}" aria-label="Watch ${esc(label)} with a free key"><i>${PLAY}</i></button></div>
       <div class="game-side">
         <dl class="game-specs"><div><dt>Size</dt><dd data-spec="size">${sizeOf(found[first])}</dd></div><div><dt>Files</dt><dd data-spec="files">${filesOf(found[first])}</dd></div></dl>
         ${choice}
@@ -121,11 +119,7 @@
     const spec = name => rowEl.querySelector(`[data-spec="${name}"]`);
     if (spec('size')) { spec('size').textContent = sizeOf(pack); spec('files').textContent = filesOf(pack); }
     download.setAttribute('aria-label', `Download ${sizeOf(pack)}: ${pack.title}, ${pack.chapter}, ${q}`);
-    // The preview keeps the lightest stream and carries the selected download edition.
-    const play = rowEl.querySelector('[data-cod-preview]');
-    if (play && pack.files.every(file => file.direct !== false)) {
-      play.dataset.codPreview = pack.id;
-    }
+    rowEl.querySelector('.row-play').dataset.watchPack = pack.id;
     const seg = rowEl.querySelector('.seg');
     if (seg) UI.pill(seg);
   }
