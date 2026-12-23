@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src https://*.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09090a">
+<title>Unlock your pack — Ocean’s Scenepacks</title>
+<link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/images/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/unlock.css?v=4">
+<script src="assets/data/unlock-packs.js?v=4" defer></script>
+<script src="assets/js/unlock-config.js?v=4" defer></script>
+<script src="assets/js/unlock.js?v=4" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Ocean’s Scenepacks home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15c4-9 7 4 11-5s7 3 9-1"/><path d="M3 19c4-9 7 4 11-5s6 2 8-1"/></svg></a>
+  <a class="shop" id="shop" href="https://payhip.com/oceanxae">Get a key</a>
+</header>
+<main id="main">
+  <div class="intro">
+    <div class="pic" id="frame" hidden><img id="pic" alt=""></div>
+    <div class="panel">
+      <h1 id="title" tabindex="-1">Unlock your pack</h1>
+      <form id="form" novalidate>
+        <label for="key">Your Payhip key</label>
+        <div class="field">
+          <input id="key" name="key" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-describedby="help status">
+          <button id="paste" type="button" hidden>Paste</button>
+        </div>
+        <button id="go" type="submit">Unlock</button>
+        <p id="help">One key, one person. It locks to this browser at your first download.</p>
+      </form>
+      <p id="facts" hidden></p>
+      <p id="status" role="status"></p>
+    </div>
+  </div>
+  <section id="open" aria-labelledby="listTitle" hidden>
+    <div class="bar">
+      <h2 id="listTitle">Scene packs</h2>
+      <div class="seg" id="quality" role="group" aria-label="Video quality" hidden></div>
+      <nav id="jump" aria-label="Games" hidden></nav>
+    </div>
+    <ul id="rows"></ul>
+  </section>
+</main>
+</body>
+</html>
