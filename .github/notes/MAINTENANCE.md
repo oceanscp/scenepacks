@@ -17,7 +17,7 @@ Check a small phone viewport and a desktop viewport. For a change to scene navig
 
 ## Add or update a pack
 
-1. Publish the intended files on GitHub Releases or the provider. Preserve existing download URLs whenever possible.
+1. Upload the video files to a release of the private `scenepacks-files` repository, never to this public one. The `releases/download` addresses in `assets/data/` only identify a file: visitors get it through the key server, so a new file must be added to the server's catalog too.
 2. Update `assets/data/archive-data.js` for character packs, gameplay, trailers or SIX episodes. Update `assets/data/mw4-data.js` or `assets/data/cuts-data.js` for individual campaign scenes.
 3. Supply an existing poster under `assets/images/`, the actual duration and file size, resolution and frame rate. Compute decimal GB from release bytes divided by 1,000,000,000 and MB from bytes divided by 1,000,000. Round after summing multipart files. Put alternative versions under `editions`. Use `direct: false` for provider pages such as Drive.
 4. Keep scene identity and order aligned across all campaign editions. Confirm that changing quality selects the intended file.
@@ -48,4 +48,4 @@ Record third-party artwork sources alongside the assets. MW4 poster records live
 
 GitHub Pages publishes the root of `main`. The CI workflow validates changes; it does not deploy or alter the Pages configuration. After a checked change reaches `main`, verify the public pages and an edited direct link after Pages finishes publishing. If a bad change is published, revert the relevant commit through the normal review workflow.
 
-Generated screenshots, test results, local download reports and `node_modules/` are ignored. Large video files belong in the existing release/provider storage rather than the source tree.
+Generated screenshots, test results, local download reports and `node_modules/` are ignored. Large video files belong in the private `scenepacks-files` releases rather than the source tree.

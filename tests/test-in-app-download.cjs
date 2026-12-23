@@ -104,7 +104,7 @@ fs.mkdirSync(captureDir, { recursive: true });
     await page.locator('#hitGo').click();
     await (await popup).waitForLoadState();
     await page.waitForSelector('#creditScreen[open]');
-    check((await popup).url() === 'https://payhip.com/oceanxae', 'External mobile browser: the panel opens the Payhip store in a new tab');
+    check((await popup).url() === 'https://payhip.com/oceanxae#page-custom', 'External mobile browser: the panel opens the Payhip store in a new tab');
     check(!external.some(url => url.includes('/releases/download/')), 'External mobile browser: no file is downloaded from the site');
     check(await page.locator('#creditScreen').isVisible(), 'External mobile browser: opening Payhip retains the credit reminder');
     await context.close();

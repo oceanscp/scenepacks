@@ -11,15 +11,15 @@
 <title>Unlock your pack — Ocean’s Scenepacks</title>
 <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/images/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/unlock.css?v=5">
-<script src="assets/data/unlock-packs.js?v=4" defer></script>
-<script src="assets/js/unlock-config.js?v=4" defer></script>
-<script src="assets/js/unlock.js?v=5" defer></script>
+<link rel="stylesheet" href="assets/css/unlock.css?v=6">
+<script src="assets/data/unlock-packs.js?v=5" defer></script>
+<script src="assets/js/unlock-config.js?v=5" defer></script>
+<script src="assets/js/unlock.js?v=6" defer></script>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="index.html" aria-label="Ocean’s Scenepacks home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15c4-9 7 4 11-5s7 3 9-1"/><path d="M3 19c4-9 7 4 11-5s6 2 8-1"/></svg></a>
-  <a class="shop" id="shop" href="https://payhip.com/oceanxae">Get a key</a>
+  <a class="shop" id="shop" href="https://payhip.com/oceanxae#page-custom">Get a key</a>
 </header>
 <main id="main">
   <div class="intro">
@@ -34,11 +34,15 @@
         </div>
         <button id="go" type="submit">Unlock</button>
         <p id="help">One key, one person. It locks to this browser when you first watch or download.</p>
+        <p id="other"><a href="unlock.html">Choose another pack</a></p>
       </form>
       <p id="facts" hidden></p>
+      <button id="swap" type="button" hidden>Use another key</button>
       <p id="status" role="status"></p>
+      <button id="copy" type="button" hidden>Copy link</button>
     </div>
   </div>
+  <nav id="packs" aria-label="Packs" hidden><ul></ul></nav>
   <section id="open" aria-labelledby="listTitle" hidden>
     <div class="bar">
       <h2 id="listTitle">Scene packs</h2>

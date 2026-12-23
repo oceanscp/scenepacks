@@ -49,6 +49,6 @@ The mission grid reuses the campaign data for all four games. SIX uses `EPISODES
 
 COD sheets have hash addresses such as `cod.html#ghost` and `cod.html#cutscenes`. Campaign scenes and quality use query parameters. Old SIX links such as `six.html#preview=s1-e05-p2` open that scene’s panel. Browser Back, close actions and direct links must agree with the visible state.
 
-Master media stays on GitHub Releases. Where videos play is explained in [Media](MEDIA.md). Do not move release files as part of a site asset refactor. Each HTML page has a Content Security Policy; asset or provider changes must remain compatible with it. The site uses local fonts and supports `prefers-reduced-motion`.
+Master media stays on the releases of the private `scenepacks-files` repository. Where videos play is explained in [Media](MEDIA.md). Do not move release files as part of a site asset refactor. Each HTML page has a Content Security Policy; asset or provider changes must remain compatible with it. The site uses local fonts and supports `prefers-reduced-motion`.
 
 GoatCounter is called by the local `count.js` script. Automated browsers and localhost are excluded; visits can also be excluded in a browser by opening a page with `#nocount`.
