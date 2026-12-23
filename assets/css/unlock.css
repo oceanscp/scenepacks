@@ -71,7 +71,7 @@ body.choosing main { align-content: start; padding: 24px 0 72px; }
 .choosing h1 { font-size: clamp(38px, 7vw, 72px); }
 .choosing #status { margin-top: 8px; color: var(--muted); }
 #packs { margin-top: 28px; }
-#packs ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; padding: 0; list-style: none; }
+#packs ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 16px; padding: 0; list-style: none; }
 #packs a { display: block; border-radius: 16px; font-weight: 600; text-decoration: none; }
 #packs img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 10px; border-radius: 16px; background: var(--surface); object-fit: cover; transition: filter .2s; }
 #packs a:hover img { filter: brightness(1.2); }

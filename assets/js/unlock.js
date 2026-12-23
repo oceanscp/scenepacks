@@ -250,12 +250,12 @@
   });
   $('shop').href = cfg.store;
 
-  // Without a pack in the address: pick the one the key is for.
+  // Without a pack in the address: pick the one the key is for. Hidden packs aren't in the store.
   if (!info) {
     form.hidden = true;
     document.body.classList.add('choosing');
     say('Which pack is your key for?');
-    $('packs').firstChild.replaceChildren(...Object.entries(window.UNLOCK_PACKS).map(([id, item]) => {
+    $('packs').firstChild.replaceChildren(...Object.entries(window.UNLOCK_PACKS).filter(([, item]) => !item.hidden).map(([id, item]) => {
       const li = el('li'), a = el('a'), img = el('img'), src = item.cover || item.poster;
       a.href = 'unlock.html?pack=' + id;
       img.src = src; img.alt = ''; img.width = img.height = 400; img.loading = 'lazy';

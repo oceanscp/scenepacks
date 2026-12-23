@@ -44,6 +44,7 @@ window.UNLOCK_PACKS = {
   },
   "valeria": {
     "title": "Valeria",
+    "hidden": true,
     "poster": "assets/images/cod/valeria-mw4.jpg",
     "focus": 0.68,
     "cover": "assets/images/cover/valeria.webp",
@@ -51,6 +52,7 @@ window.UNLOCK_PACKS = {
   },
   "archer": {
     "title": "The Archer",
+    "hidden": true,
     "poster": "assets/images/cod/archer-mw4.jpg",
     "focus": 0.6,
     "cover": "assets/images/stage/archer.webp",
