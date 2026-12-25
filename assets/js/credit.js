@@ -57,8 +57,8 @@
           <figcaption class="credit-source-title"></figcaption>
         </figure>
         <div class="credit-copy">
-          <h2 id="creditMessage" class="credit-heading">Remember to credit Ocean on TikTok.</h2>
-          <a class="credit-account" href="https://www.tiktok.com/@oceanxaep" target="_blank" rel="noopener noreferrer" aria-label="Ocean on TikTok: @oceanxaep (opens in a new tab)">
+          <h2 id="creditMessage" class="credit-heading">Posting an edit? Credit me by tagging my TikTok account:</h2>
+          <a class="credit-account" href="https://www.tiktok.com/@oceanxaep" target="_blank" rel="noopener noreferrer" aria-label="@oceanxaep on TikTok (opens in a new tab)">
             <span>@oceanxaep</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
           </a>
           <button type="button" class="credit-continue" data-credit-close autofocus>Continue browsing<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>

@@ -41,5 +41,5 @@ The [project notes](.github/notes/README.md) cover setup, maintenance and artwor
 ---
 
 <p align="center">
-  If you use a pack, please credit <a href="https://www.tiktok.com/@oceanxaep"><strong>@oceanxaep</strong></a>. Thank you!
+  If you post an edit with these scenes, please credit me by tagging <a href="https://www.tiktok.com/@oceanxaep"><strong>@oceanxaep</strong></a> on TikTok. Thank you!
 </p>
